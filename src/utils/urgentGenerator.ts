@@ -1,0 +1,332 @@
+import { BRD_TEMPLATES, enabledSectionsForDepth, getTemplateById } from '../data/templates';
+import {
+  BrdDepth,
+  BrdDocument,
+  BrdStatus,
+  BusinessObjective,
+  FunctionalRequirement,
+  MoscowPriority,
+  RiskItem,
+  ScopeItem,
+  Stakeholder
+} from '../types/brd';
+import { createId, formatCode, futureIsoDate, todayIsoDate } from './id';
+
+export interface UrgentBriefInput {
+  notes: string;
+  templateId: string; // 'auto' or specific template ID
+  depth: BrdDepth;
+  title?: string;
+  projectName?: string;
+  owner?: string;
+  targetLaunchDate?: string;
+  status?: BrdStatus;
+}
+
+const DOMAIN_KEYWORDS: Array<{ templateId: string; keywords: string[] }> = [
+  {
+    templateId: 'api-integration',
+    keywords: ['api', 'webhook', 'endpoint', 'sync', 'erp', 'crm', 'integration', 'payload', 'oauth', 'rest', 'graphql']
+  },
+  {
+    templateId: 'ai-copilot',
+    keywords: ['ai', 'llm', 'copilot', 'gpt', 'gemini', 'prompt', 'rag', 'chatbot', 'summariz', 'hallucination', 'ml']
+  },
+  {
+    templateId: 'ecommerce-checkout',
+    keywords: ['checkout', 'cart', 'payment', 'stripe', 'wallet', 'apple pay', 'upi', 'order', 'ecommerce', 'promo', 'refund']
+  },
+  {
+    templateId: 'mobile-app',
+    keywords: ['mobile', 'ios', 'android', 'offline', 'push notification', 'app store', 'play store', 'tablet']
+  },
+  {
+    templateId: 'internal-ops',
+    keywords: ['internal', 'ops', 'operations', 'spreadsheet', 'manual', 'backoffice', 'admin console', 'provisioning']
+  },
+  {
+    templateId: 'saas-feature',
+    keywords: ['saas', 'workspace', 'rbac', 'approval', 'sso', 'tenant', 'b2b', 'dashboard', 'portal', 'enterprise']
+  }
+];
+
+export function detectBestTemplateId(notes: string): string {
+  const lower = notes.toLowerCase();
+  let bestId = 'saas-feature';
+  let bestScore = 0;
+
+  for (const entry of DOMAIN_KEYWORDS) {
+    let score = 0;
+    for (const kw of entry.keywords) {
+      if (lower.includes(kw)) score += 1;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestId = entry.templateId;
+    }
+  }
+  return bestId;
+}
+
+function cleanBullet(line: string): string {
+  return line
+    .replace(/^[\s\-*•‣▪–—]+/, '')
+    .replace(/^\d+[.)]\s+/, '')
+    .trim();
+}
+
+function inferPriority(text: string): MoscowPriority {
+  const lower = text.toLowerCase();
+  if (/(won't|wont|out of scope|exclude|defer|not in v1)/.test(lower)) return "Won't Have";
+  if (/(nice to have|could|optional|phase 2|future)/.test(lower)) return 'Could Have';
+  if (/(should|recommended|preferred)/.test(lower)) return 'Should Have';
+  return 'Must Have';
+}
+
+function inferModule(text: string): string {
+  const lower = text.toLowerCase();
+  if (/(auth|sso|login|rbac|role|permission|security)/.test(lower)) return 'Access & Security';
+  if (/(api|webhook|sync|integration|import|export)/.test(lower)) return 'Integrations';
+  if (/(notify|notification|email|slack|alert|reminder)/.test(lower)) return 'Notifications';
+  if (/(report|analytics|dashboard|metric|audit|log)/.test(lower)) return 'Reporting & Audit';
+  if (/(pay|checkout|billing|invoice|cart|price)/.test(lower)) return 'Billing & Payments';
+  if (/(ai|copilot|prompt|summary|draft)/.test(lower)) return 'AI Assistant';
+  return 'Core Workflow';
+}
+
+function synthesizeAcceptanceCriteria(title: string, description: string): string {
+  const cleanTitle = title.replace(/\.$/, '').trim();
+  const action = description.replace(/\.$/, '').trim();
+  return `Given an authorized user in the workflow, when "${cleanTitle}" is executed (${action}), then the system validates inputs, persists the update, and reflects the expected state with audit telemetry.`;
+}
+
+function deriveTitleFromNotes(notes: string): string | null {
+  const lines = notes
+    .split(/\r?\n/)
+    .map((l) => cleanBullet(l))
+    .filter(Boolean);
+  if (lines.length === 0) return null;
+
+  const explicitTitle = lines.find((l) => /^(title|project|feature|initiative|subject)\s*:/i.test(l));
+  if (explicitTitle) {
+    return explicitTitle.replace(/^(title|project|feature|initiative|subject)\s*:/i, '').trim();
+  }
+
+  const first = lines[0].replace(/^urgent\s*[:-]?\s*/i, '').trim();
+  if (first.length <= 72) return first.replace(/[.!?]+$/, '');
+  return `${first.slice(0, 68).trim()}...`;
+}
+
+export function generateUrgentBrd(input: UrgentBriefInput): BrdDocument {
+  const trimmedNotes = input.notes.trim();
+  const resolvedTemplateId =
+    input.templateId === 'auto'
+      ? trimmedNotes
+        ? detectBestTemplateId(trimmedNotes)
+        : 'saas-feature'
+      : BRD_TEMPLATES.some((t) => t.id === input.templateId)
+        ? input.templateId
+        : 'saas-feature';
+
+  const template = getTemplateById(resolvedTemplateId);
+  const derivedTitle = input.title?.trim() || deriveTitleFromNotes(trimmedNotes);
+
+  const doc = template.build({
+    title: derivedTitle || undefined,
+    projectName: input.projectName?.trim() || undefined,
+    owner: input.owner?.trim() || undefined,
+    targetLaunchDate: input.targetLaunchDate?.trim() || undefined,
+    depth: input.depth
+  });
+
+  doc.depth = input.depth;
+  doc.enabledSections = enabledSectionsForDepth(input.depth);
+  doc.metadata.status = input.status ?? (trimmedNotes.toLowerCase().includes('urgent') ? 'Urgent' : doc.metadata.status);
+  doc.metadata.lastUpdated = todayIsoDate();
+
+  if (!trimmedNotes) {
+    return doc;
+  }
+
+  // Parse raw lines from notes/email/meeting dump
+  const rawLines = trimmedNotes
+    .split(/\r?\n|(?<=[.!?])\s+(?=[A-Z])/)
+    .map((line) => cleanBullet(line))
+    .filter((line) => line.length >= 4);
+
+  const extractedProblems: string[] = [];
+  const extractedUrgency: string[] = [];
+  const extractedValue: string[] = [];
+  const extractedKpis: BusinessObjective[] = [];
+  const extractedOutScope: ScopeItem[] = [];
+  const extractedInScope: ScopeItem[] = [];
+  const extractedRisks: RiskItem[] = [];
+  const extractedFrs: FunctionalRequirement[] = [];
+  const extractedStakeholders: Stakeholder[] = [];
+
+  for (const line of rawLines) {
+    const lower = line.toLowerCase();
+
+    if (/^(title|project|feature|initiative|subject)\s*:/i.test(line)) {
+      continue;
+    }
+
+    if (/^(owner|pm|author)\s*:/i.test(line)) {
+      const ownerName = line.replace(/^(owner|pm|author)\s*:/i, '').trim();
+      if (ownerName && !input.owner?.trim()) {
+        doc.metadata.owner = ownerName;
+      }
+      continue;
+    }
+
+    if (/^(stakeholder|team|approver|reviewer)\s*:/i.test(line)) {
+      const namePart = line.replace(/^(stakeholder|team|approver|reviewer)\s*[:-]?\s*/i, '').trim();
+      if (namePart) {
+        extractedStakeholders.push({
+          id: createId('stk'),
+          name: namePart,
+          role: 'Key Stakeholder',
+          department: 'Cross-Functional',
+          raci: 'Consulted',
+          signOffStatus: 'Pending'
+        });
+      }
+      continue;
+    }
+
+    if (/(out of scope|out-of-scope|exclude|not included|won't do|wont do|defer to phase 2)/.test(lower)) {
+      extractedOutScope.push({
+        id: createId('out'),
+        item: line.replace(/^(out of scope|out-of-scope|exclude|defer)\s*[:-]?\s*/i, '').trim(),
+        rationale: 'Explicitly excluded from urgent release to protect timeline.',
+        phase: 'Phase 2 / Backlog'
+      });
+      continue;
+    }
+
+    if (/(risk|concern|blocker|challenge|bottleneck|vulnerability)/.test(lower)) {
+      extractedRisks.push({
+        id: createId('rsk'),
+        code: formatCode('RSK', extractedRisks.length),
+        description: line.replace(/^(risk|concern|blocker)\s*[:-]?\s*/i, '').trim(),
+        likelihood: 'Medium',
+        impact: lower.includes('critical') || lower.includes('high') ? 'High' : 'Medium',
+        mitigation: 'Assign owner during sprint kickoff and add monitoring/fallback guardrails.',
+        owner: doc.metadata.owner
+      });
+      continue;
+    }
+
+    if (/(kpi|metric|increase|reduce|save|improve|target|conversion|adoption|revenue|%|\b\d+\s*(hours|hrs|mins|days|ms|sec))/.test(lower)) {
+      const pctMatch = line.match(/(\d+(?:\.\d+)?%|\$[\d,.]+[kKmM]?|<\s*\d+\s*(?:ms|s|sec|mins|hours|days))/i);
+      extractedKpis.push({
+        id: createId('obj'),
+        objective: line,
+        kpiMetric: 'Measured product / business outcome',
+        baseline: 'Current pre-launch baseline',
+        target: pctMatch ? pctMatch[0] : 'Measurable improvement verified post-launch',
+        timeframe: '30 days post-GA'
+      });
+      extractedValue.push(line);
+      continue;
+    }
+
+    if (/(problem|pain|currently|manual|slow|broken|error|struggle|complaint|missing)/.test(lower)) {
+      extractedProblems.push(line);
+      continue;
+    }
+
+    if (/(urgent|asap|deadline|by q[1-4]|this week|next week|launch|due|renewal|compliance date)/.test(lower)) {
+      extractedUrgency.push(line);
+      if (/^(urgent|asap|deadline|timeline|due|launch|why now)\b/i.test(line)) {
+        continue;
+      }
+    }
+
+    // Functional requirement / capability detection
+    if (
+      /(must|shall|should|need|allow|enable|support|build|create|add|integrate|send|export|filter|track|dashboard|notify|validate|automate|user can|admin can|system)/.test(
+        lower
+      ) ||
+      extractedFrs.length < 6
+    ) {
+      const cleanReq = line.replace(/^(req|fr|requirement|feature|must|should)\s*[:-]?\s*/i, '').trim();
+      const shortTitle = cleanReq.length > 56 ? `${cleanReq.slice(0, 53).trim()}...` : cleanReq;
+      extractedFrs.push({
+        id: createId('fr'),
+        code: formatCode('FR', extractedFrs.length),
+        module: inferModule(cleanReq),
+        title: shortTitle,
+        description: cleanReq,
+        priority: inferPriority(line),
+        acceptanceCriteria: synthesizeAcceptanceCriteria(shortTitle, cleanReq),
+        status: 'Proposed'
+      });
+      extractedInScope.push({
+        id: createId('in'),
+        item: shortTitle,
+        rationale: 'Core capability derived from urgent PM brief.',
+        phase: 'Phase 1 (Launch)'
+      });
+    }
+  }
+
+  // Merge extracted intelligence cleanly into document
+  if (extractedProblems.length > 0) {
+    doc.executiveSummary.problemStatement = extractedProblems.join(' ');
+  } else {
+    doc.executiveSummary.problemStatement = `Address immediate business need described in brief: ${trimmedNotes.slice(0, 280)}${trimmedNotes.length > 280 ? '...' : ''}`;
+  }
+
+  if (extractedFrs.length > 0) {
+    doc.functionalRequirements = extractedFrs;
+    doc.executiveSummary.proposedSolution = `Deliver ${doc.metadata.title} covering ${extractedFrs
+      .slice(0, 3)
+      .map((f) => f.title)
+      .join('; ')}${extractedFrs.length > 3 ? ` (plus ${extractedFrs.length - 3} additional requirements)` : ''}.`;
+  }
+
+  if (extractedValue.length > 0) {
+    doc.executiveSummary.businessValue = extractedValue.join(' ');
+  }
+
+  if (extractedUrgency.length > 0) {
+    doc.executiveSummary.urgencyDriver = extractedUrgency.join(' ');
+  }
+
+  if (extractedKpis.length > 0) {
+    doc.objectives = extractedKpis;
+  }
+
+  if (extractedInScope.length > 0) {
+    doc.inScope = extractedInScope;
+  }
+
+  if (extractedOutScope.length > 0) {
+    doc.outOfScope = extractedOutScope;
+  }
+
+  if (extractedRisks.length > 0) {
+    doc.risks = extractedRisks;
+  }
+
+  if (extractedStakeholders.length > 0) {
+    doc.stakeholders = [...doc.stakeholders.slice(0, 2), ...extractedStakeholders];
+  }
+
+  if (!doc.metadata.targetLaunchDate) {
+    doc.metadata.targetLaunchDate = futureIsoDate(21);
+  }
+
+  doc.revisions = [
+    {
+      id: createId('rev'),
+      version: doc.metadata.version,
+      date: todayIsoDate(),
+      author: doc.metadata.owner,
+      summary: `Generated via Urgent Brief Studio (${template.name}, ${input.depth} mode).`
+    }
+  ];
+
+  return doc;
+}

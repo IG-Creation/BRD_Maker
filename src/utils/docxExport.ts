@@ -1,0 +1,389 @@
+import {
+  AlignmentType,
+  BorderStyle,
+  Document,
+  Footer,
+  Header,
+  HeadingLevel,
+  Packer,
+  PageNumber,
+  Paragraph,
+  ShadingType,
+  Table,
+  TableCell,
+  TableRow,
+  TextRun,
+  WidthType
+} from 'docx';
+import { BrdDocument, SectionId } from '../types/brd';
+
+const PRIMARY_HEX = '312E81';
+const SUBTLE_FILL = 'EEF2FF';
+const HEADER_FILL = '1E293B';
+const BORDER_HEX = 'CBD5E1';
+
+function cellBorders() {
+  return {
+    top: { style: BorderStyle.SINGLE, size: 4, color: BORDER_HEX },
+    bottom: { style: BorderStyle.SINGLE, size: 4, color: BORDER_HEX },
+    left: { style: BorderStyle.SINGLE, size: 4, color: BORDER_HEX },
+    right: { style: BorderStyle.SINGLE, size: 4, color: BORDER_HEX }
+  };
+}
+
+function makeHeading(text: string): Paragraph {
+  return new Paragraph({
+    heading: HeadingLevel.HEADING_2,
+    spacing: { before: 280, after: 120 },
+    children: [
+      new TextRun({
+        text,
+        bold: true,
+        size: 26,
+        color: PRIMARY_HEX
+      })
+    ]
+  });
+}
+
+function makeLabeledParagraph(label: string, value: string): Paragraph {
+  return new Paragraph({
+    spacing: { after: 120 },
+    children: [
+      new TextRun({ text: `${label}: `, bold: true, size: 22, color: '0F172A' }),
+      new TextRun({ text: value || 'N/A', size: 22, color: '334155' })
+    ]
+  });
+}
+
+function makeStyledTable(headers: string[], rows: string[][]): Table {
+  const headerRow = new TableRow({
+    tableHeader: true,
+    children: headers.map(
+      (h) =>
+        new TableCell({
+          shading: { type: ShadingType.CLEAR, fill: HEADER_FILL },
+          borders: cellBorders(),
+          children: [
+            new Paragraph({
+              spacing: { before: 60, after: 60 },
+              children: [new TextRun({ text: h, bold: true, size: 20, color: 'FFFFFF' })]
+            })
+          ]
+        })
+    )
+  });
+
+  const bodyRows = rows.map(
+    (row, idx) =>
+      new TableRow({
+        children: row.map(
+          (val) =>
+            new TableCell({
+              shading:
+                idx % 2 === 1 ? { type: ShadingType.CLEAR, fill: 'F8FAFC' } : undefined,
+              borders: cellBorders(),
+              children: [
+                new Paragraph({
+                  spacing: { before: 50, after: 50 },
+                  children: [new TextRun({ text: val || '—', size: 20, color: '1E293B' })]
+                })
+              ]
+            })
+        )
+      })
+  );
+
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    rows: [headerRow, ...bodyRows]
+  });
+}
+
+export function buildDocxDocument(doc: BrdDocument): Document {
+  const enabled = (id: SectionId) => doc.enabledSections[id] !== false;
+  const children: Array<Paragraph | Table> = [];
+
+  // Title banner
+  children.push(
+    new Paragraph({
+      spacing: { after: 60 },
+      children: [
+        new TextRun({
+          text: `${doc.metadata.docCode}  •  v${doc.metadata.version}  •  ${doc.metadata.status.toUpperCase()}`,
+          bold: true,
+          size: 18,
+          color: '4F46E5'
+        })
+      ]
+    }),
+    new Paragraph({
+      heading: HeadingLevel.TITLE,
+      spacing: { after: 100 },
+      children: [
+        new TextRun({
+          text: doc.metadata.title || 'Business Requirements Document',
+          bold: true,
+          size: 38,
+          color: '0F172A'
+        })
+      ]
+    }),
+    new Paragraph({
+      spacing: { after: 220 },
+      shading: { type: ShadingType.CLEAR, fill: SUBTLE_FILL },
+      children: [
+        new TextRun({
+          text: `Initiative: ${doc.metadata.projectName}  |  Owner: ${doc.metadata.owner}  |  Target Launch: ${doc.metadata.targetLaunchDate || 'TBD'}`,
+          size: 20,
+          color: '1E293B'
+        })
+      ]
+    })
+  );
+
+  for (const sectionId of doc.sectionOrder) {
+    if (!enabled(sectionId)) continue;
+
+    switch (sectionId) {
+      case 'metadata':
+        children.push(
+          makeHeading('1. Document Control & Metadata'),
+          makeStyledTable(
+            ['Field', 'Value'],
+            [
+              ['Document ID', doc.metadata.docCode],
+              ['Project / Initiative', doc.metadata.projectName],
+              ['Version & Status', `v${doc.metadata.version} (${doc.metadata.status})`],
+              ['Product Owner', doc.metadata.owner],
+              ['Department', doc.metadata.department],
+              ['Target Launch Date', doc.metadata.targetLaunchDate || 'TBD'],
+              ['Last Updated', doc.metadata.lastUpdated],
+              ['Tags', doc.metadata.tags.join(', ') || 'None']
+            ]
+          )
+        );
+        break;
+
+      case 'executiveSummary':
+        children.push(
+          makeHeading('2. Executive Summary'),
+          makeLabeledParagraph('Problem Statement', doc.executiveSummary.problemStatement),
+          makeLabeledParagraph('Proposed Solution', doc.executiveSummary.proposedSolution),
+          makeLabeledParagraph('Business Value', doc.executiveSummary.businessValue),
+          makeLabeledParagraph('Urgency Driver', doc.executiveSummary.urgencyDriver)
+        );
+        break;
+
+      case 'objectives':
+        children.push(makeHeading('3. Business Objectives & KPIs'));
+        if (doc.objectives.length > 0) {
+          children.push(
+            makeStyledTable(
+              ['Objective', 'KPI / Metric', 'Baseline', 'Target', 'Timeframe'],
+              doc.objectives.map((o) => [o.objective, o.kpiMetric, o.baseline, o.target, o.timeframe])
+            )
+          );
+        } else {
+          children.push(new Paragraph({ text: 'No objectives recorded yet.' }));
+        }
+        break;
+
+      case 'stakeholders':
+        children.push(makeHeading('4. Stakeholders & RACI Matrix'));
+        if (doc.stakeholders.length > 0) {
+          children.push(
+            makeStyledTable(
+              ['Name', 'Role', 'Department', 'RACI', 'Sign-Off'],
+              doc.stakeholders.map((s) => [s.name, s.role, s.department, s.raci, s.signOffStatus])
+            )
+          );
+        } else {
+          children.push(new Paragraph({ text: 'No stakeholders recorded yet.' }));
+        }
+        break;
+
+      case 'scope':
+        children.push(
+          makeHeading('5. Scope Boundaries (In-Scope vs. Out-of-Scope)'),
+          makeStyledTable(
+            ['Boundary', 'Item', 'Phase', 'Rationale'],
+            [
+              ...doc.inScope.map((i) => ['IN SCOPE', i.item, i.phase, i.rationale]),
+              ...doc.outOfScope.map((i) => ['OUT OF SCOPE', i.item, i.phase, i.rationale])
+            ]
+          )
+        );
+        break;
+
+      case 'personasFlows':
+        children.push(makeHeading('6. User Personas & Core Flows'));
+        if (doc.personasFlows.length > 0) {
+          children.push(
+            makeStyledTable(
+              ['Persona', 'Role', 'Pain Points', 'Primary User Flow'],
+              doc.personasFlows.map((p) => [p.personaName, p.roleDescription, p.painPoints, p.primaryFlow])
+            )
+          );
+        } else {
+          children.push(new Paragraph({ text: 'No personas documented.' }));
+        }
+        break;
+
+      case 'functionalRequirements':
+        children.push(makeHeading('7. Functional Requirements'));
+        if (doc.functionalRequirements.length > 0) {
+          children.push(
+            makeStyledTable(
+              ['ID', 'Module', 'Requirement', 'Priority', 'Acceptance Criteria', 'Status'],
+              doc.functionalRequirements.map((fr) => [
+                fr.code,
+                fr.module,
+                `${fr.title}\n${fr.description}`,
+                fr.priority,
+                fr.acceptanceCriteria,
+                fr.status
+              ])
+            )
+          );
+        } else {
+          children.push(new Paragraph({ text: 'No functional requirements documented.' }));
+        }
+        break;
+
+      case 'nonFunctionalRequirements':
+        children.push(makeHeading('8. Non-Functional Requirements'));
+        if (doc.nonFunctionalRequirements.length > 0) {
+          children.push(
+            makeStyledTable(
+              ['ID', 'Category', 'Requirement', 'Target SLA / Metric', 'Priority'],
+              doc.nonFunctionalRequirements.map((nfr) => [
+                nfr.code,
+                nfr.category,
+                nfr.requirement,
+                nfr.targetMetric,
+                nfr.priority
+              ])
+            )
+          );
+        } else {
+          children.push(new Paragraph({ text: 'No non-functional requirements documented.' }));
+        }
+        break;
+
+      case 'assumptionsDependencies':
+        children.push(makeHeading('9. Assumptions, Constraints & Dependencies'));
+        if (doc.assumptionsDependencies.length > 0) {
+          children.push(
+            makeStyledTable(
+              ['Type', 'Description', 'Owner', 'Impact'],
+              doc.assumptionsDependencies.map((d) => [d.kind, d.description, d.owner, d.impact])
+            )
+          );
+        } else {
+          children.push(new Paragraph({ text: 'None recorded.' }));
+        }
+        break;
+
+      case 'risks':
+        children.push(makeHeading('10. Risks & Mitigation Plan'));
+        if (doc.risks.length > 0) {
+          children.push(
+            makeStyledTable(
+              ['ID', 'Risk', 'Likelihood', 'Impact', 'Mitigation Strategy', 'Owner'],
+              doc.risks.map((r) => [r.code, r.description, r.likelihood, r.impact, r.mitigation, r.owner])
+            )
+          );
+        } else {
+          children.push(new Paragraph({ text: 'No risks recorded.' }));
+        }
+        break;
+
+      case 'timeline':
+        children.push(makeHeading('11. Implementation Timeline & Milestones'));
+        if (doc.timeline.length > 0) {
+          children.push(
+            makeStyledTable(
+              ['Phase', 'Deliverable', 'Target Date', 'Owner', 'Status'],
+              doc.timeline.map((m) => [m.phase, m.deliverable, m.targetDate, m.owner, m.status])
+            )
+          );
+        } else {
+          children.push(new Paragraph({ text: 'No timeline milestones recorded.' }));
+        }
+        break;
+
+      case 'approvals':
+        children.push(makeHeading('12. Sign-Off & Revision History'));
+        if (doc.approvals.length > 0) {
+          children.push(
+            makeStyledTable(
+              ['Approver', 'Role', 'Status', 'Date', 'Comments'],
+              doc.approvals.map((a) => [a.approver, a.role, a.status, a.date, a.comments])
+            )
+          );
+        }
+        if (doc.revisions.length > 0) {
+          children.push(
+            new Paragraph({ spacing: { before: 140 }, children: [new TextRun({ text: 'Revision History', bold: true, size: 22 })] }),
+            makeStyledTable(
+              ['Version', 'Date', 'Author', 'Summary'],
+              doc.revisions.map((r) => [r.version, r.date, r.author, r.summary])
+            )
+          );
+        }
+        break;
+    }
+  }
+
+  return new Document({
+    creator: doc.metadata.owner || 'BRD Maker',
+    title: doc.metadata.title,
+    description: doc.executiveSummary.proposedSolution,
+    sections: [
+      {
+        headers: {
+          default: new Header({
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.RIGHT,
+                children: [
+                  new TextRun({
+                    text: `${doc.metadata.docCode} | ${doc.metadata.title} (v${doc.metadata.version})`,
+                    size: 16,
+                    color: '64748B'
+                  })
+                ]
+              })
+            ]
+          })
+        },
+        footers: {
+          default: new Footer({
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                children: [
+                  new TextRun({ text: 'Generated by BRD Maker • Page ', size: 16, color: '64748B' }),
+                  new TextRun({ children: [PageNumber.CURRENT], size: 16, color: '64748B' })
+                ]
+              })
+            ]
+          })
+        },
+        children
+      }
+    ]
+  });
+}
+
+export async function exportBrdToDocxBlob(doc: BrdDocument): Promise<Blob> {
+  const docxDoc = buildDocxDocument(doc);
+  return Packer.toBlob(docxDoc);
+}
+
+export async function exportBrdToDocxBytes(doc: BrdDocument): Promise<Uint8Array> {
+  const docxDoc = buildDocxDocument(doc);
+  const buf = await Packer.toBuffer(docxDoc);
+  return new Uint8Array(buf);
+}
