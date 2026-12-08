@@ -3,10 +3,12 @@ import {
   Activity,
   ChevronDown,
   Copy,
+  Database,
   Download,
   FileSpreadsheet,
   FileText,
   History,
+  LayoutDashboard,
   Moon,
   Plus,
   Printer,
@@ -29,6 +31,7 @@ interface HeaderBarProps {
   canUndo: boolean;
   canRedo: boolean;
   hasAiKey: boolean;
+  hasSupabase: boolean;
   onSelectDoc: (id: string) => void;
   onUndo: () => void;
   onRedo: () => void;
@@ -40,6 +43,7 @@ interface HeaderBarProps {
   onOpenHealth: () => void;
   onOpenSnapshots: () => void;
   onOpenAiSettings: () => void;
+  onOpenSupabase: () => void;
   onExportDocx: () => void;
   onExportMarkdown: () => void;
   onExportJson: () => void;
@@ -58,6 +62,7 @@ export function HeaderBar({
   canUndo,
   canRedo,
   hasAiKey,
+  hasSupabase,
   onSelectDoc,
   onUndo,
   onRedo,
@@ -69,6 +74,7 @@ export function HeaderBar({
   onOpenHealth,
   onOpenSnapshots,
   onOpenAiSettings,
+  onOpenSupabase,
   onExportDocx,
   onExportMarkdown,
   onExportJson,
@@ -182,6 +188,14 @@ export function HeaderBar({
             onClick={() => onChangeViewMode('preview')}
           >
             Preview
+          </button>
+          <button
+            type="button"
+            className={`seg-btn ${viewMode === 'screens' ? 'active' : ''}`}
+            onClick={() => onChangeViewMode('screens')}
+            title="High-Tech UI/UX Interactive Screen Studio"
+          >
+            <LayoutDashboard size={12} /> Screens
           </button>
         </div>
 
@@ -327,6 +341,17 @@ export function HeaderBar({
             </div>
           )}
         </div>
+
+        <button
+          type="button"
+          className={`btn btn-secondary btn-sm ${hasSupabase ? 'ai-connected' : ''}`}
+          onClick={onOpenSupabase}
+          title="Connect Supabase + Master_Compressor Cloud Sync"
+          aria-label="Supabase sync"
+        >
+          <Database size={14} />
+          <span>{hasSupabase ? 'Supabase Sync' : 'Supabase'}</span>
+        </button>
 
         <button
           type="button"

@@ -47,6 +47,16 @@ function getSectionCount(doc: BrdDocument, id: SectionId): string {
       return `${doc.personasFlows.length}`;
     case 'functionalRequirements':
       return `${doc.functionalRequirements.length}`;
+    case 'scenarios':
+      return `${doc.scenarios.length}`;
+    case 'governance':
+      return `${doc.governanceRules.length}`;
+    case 'screens':
+      return `${doc.screens.length}`;
+    case 'suggestions':
+      return `${doc.suggestions.filter((s) => !s.applied).length}`;
+    case 'attachments':
+      return `${doc.attachments.length}`;
     case 'nonFunctionalRequirements':
       return `${doc.nonFunctionalRequirements.length}`;
     case 'assumptionsDependencies':
@@ -90,21 +100,29 @@ export function SidebarOutline({
         </button>
 
         <div className="depth-switch" role="group" aria-label="Document depth mode">
-          {(['express', 'standard', 'enterprise'] as BrdDepth[]).map((depth) => (
-            <button
-              key={depth}
-              type="button"
-              className={`depth-btn ${doc.depth === depth ? 'active' : ''}`}
-              onClick={() => onChangeDepth(depth)}
-              title={
-                depth === 'express'
-                  ? 'Show essential sections for rapid 1-page BRD'
-                  : 'Show full 12-section BRD structure'
-              }
-            >
-              {depth === 'express' ? '1-Pager' : depth === 'standard' ? 'Standard' : 'Full'}
-            </button>
-          ))}
+          {(['one-pager', 'main-only', 'full'] as BrdDepth[]).map((depth) => {
+            const isActive =
+              doc.depth === depth ||
+              (depth === 'one-pager' && doc.depth === 'express') ||
+              (depth === 'full' && (doc.depth === 'standard' || doc.depth === 'enterprise'));
+            return (
+              <button
+                key={depth}
+                type="button"
+                className={`depth-btn ${isActive ? 'active' : ''}`}
+                onClick={() => onChangeDepth(depth)}
+                title={
+                  depth === 'one-pager'
+                    ? 'Show crisp 1-Page Executive BRD'
+                    : depth === 'main-only'
+                      ? 'Only main content (Flows, Rules, Edge Cases, Screens — no fluff)'
+                      : 'Show complete 17-section Enterprise BRD'
+                }
+              >
+                {depth === 'one-pager' ? '1-Pager' : depth === 'main-only' ? 'Main Only' : 'Full'}
+              </button>
+            );
+          })}
         </div>
       </div>
 

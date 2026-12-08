@@ -1,6 +1,12 @@
 export type BrdStatus = 'Draft' | 'In Review' | 'Approved' | 'Urgent';
 
-export type BrdDepth = 'express' | 'standard' | 'enterprise';
+export type BrdDepth =
+  | 'one-pager'
+  | 'main-only'
+  | 'full'
+  | 'express'
+  | 'standard'
+  | 'enterprise';
 
 export type MoscowPriority = 'Must Have' | 'Should Have' | 'Could Have' | "Won't Have";
 
@@ -19,6 +25,14 @@ export type NfrCategory =
   | 'Compliance'
   | 'Observability';
 
+export type PersonaRole =
+  | 'product'
+  | 'uiux'
+  | 'ops'
+  | 'policy'
+  | 'credit'
+  | 'compliance';
+
 export type SectionId =
   | 'metadata'
   | 'executiveSummary'
@@ -27,6 +41,11 @@ export type SectionId =
   | 'scope'
   | 'personasFlows'
   | 'functionalRequirements'
+  | 'scenarios'
+  | 'governance'
+  | 'screens'
+  | 'suggestions'
+  | 'attachments'
   | 'nonFunctionalRequirements'
   | 'assumptionsDependencies'
   | 'risks'
@@ -97,6 +116,105 @@ export interface FunctionalRequirement {
   status: RequirementStatus;
 }
 
+export type ScenarioCategory =
+  | 'Happy Path'
+  | 'Validation & Input'
+  | 'Permission & Role'
+  | 'Edge Case'
+  | 'Failure & Retry'
+  | 'Compliance & Audit';
+
+export interface ScenarioCase {
+  id: string;
+  code: string;
+  category: ScenarioCategory;
+  title: string;
+  trigger: string;
+  expectedBehavior: string;
+  nonTechSummary: string;
+  ownerRole: PersonaRole;
+}
+
+export interface PersonaGovernanceRule {
+  id: string;
+  role: PersonaRole;
+  ruleTitle: string;
+  plainLanguageRule: string;
+  exceptionHandling: string;
+  slaOrThreshold: string;
+}
+
+export interface MissedSuggestion {
+  id: string;
+  role: PersonaRole;
+  title: string;
+  reasonWhyMissed: string;
+  impact: 'High' | 'Medium';
+  applied: boolean;
+  targetKind: 'fr' | 'scenario' | 'governance' | 'nfr' | 'risk';
+  payloadText: string;
+}
+
+export interface RequirementAttachment {
+  id: string;
+  name: string;
+  mimeType: string;
+  originalBytes: number;
+  compressedBytes: number;
+  savingsPct: number;
+  width?: number;
+  height?: number;
+  sha256: string;
+  dataUrl: string;
+  storagePath?: string;
+  notes: string;
+}
+
+export interface UiFieldSpec {
+  id: string;
+  name: string;
+  label: string;
+  type: 'text' | 'number' | 'select' | 'slider' | 'textarea' | 'toggle' | 'date';
+  placeholder?: string;
+  required?: boolean;
+  validationRule?: string;
+  options?: string[];
+  defaultValue?: string;
+}
+
+export interface UiActionSpec {
+  id: string;
+  label: string;
+  emoji: string;
+  variant: 'primary' | 'secondary' | 'danger' | 'success';
+  logicDescription: string;
+}
+
+export interface UiSampleRecord {
+  id: string;
+  title: string;
+  subtitle: string;
+  metric: string;
+  status: 'Pending' | 'Approved' | 'Flagged' | 'Rejected';
+  owner: string;
+}
+
+export interface UiScreenSpec {
+  id: string;
+  code: string;
+  name: string;
+  emoji: string;
+  screenType: 'dashboard' | 'form' | 'review' | 'audit';
+  purpose: string;
+  nonTechWalkthrough: string;
+  fields: UiFieldSpec[];
+  actions: UiActionSpec[];
+  businessRules: string[];
+  emptyStateText: string;
+  errorStateText: string;
+  sampleRecords: UiSampleRecord[];
+}
+
 export interface NonFunctionalRequirement {
   id: string;
   code: string;
@@ -156,6 +274,7 @@ export interface BrdDocument {
   updatedAt: string;
   templateId: string;
   depth: BrdDepth;
+  activePersonas: PersonaRole[];
   sectionOrder: SectionId[];
   enabledSections: Record<SectionId, boolean>;
   metadata: BrdMetadata;
@@ -166,6 +285,11 @@ export interface BrdDocument {
   outOfScope: ScopeItem[];
   personasFlows: UserPersonaFlow[];
   functionalRequirements: FunctionalRequirement[];
+  scenarios: ScenarioCase[];
+  governanceRules: PersonaGovernanceRule[];
+  screens: UiScreenSpec[];
+  suggestions: MissedSuggestion[];
+  attachments: RequirementAttachment[];
   nonFunctionalRequirements: NonFunctionalRequirement[];
   assumptionsDependencies: AssumptionConstraintDependency[];
   risks: RiskItem[];
@@ -183,13 +307,31 @@ export interface BrdSnapshot {
   data: BrdDocument;
 }
 
-export type AiProvider = 'gemini' | 'openai' | 'anthropic';
+export type AiProvider = 'gemini' | 'openai' | 'anthropic' | 'groq' | 'openrouter' | 'ollama';
 
 export interface AiSettings {
   provider: AiProvider;
   apiKey: string;
   model: string;
   customBaseUrl?: string;
+}
+
+export interface SupabaseConfig {
+  url: string;
+  anonKey: string;
+  workspaceId: string;
+  bucketName: string;
+  autoSync: boolean;
+}
+
+export interface CompressionReport {
+  algorithmId: number;
+  algorithmName: string;
+  originalBytes: number;
+  compressedBytes: number;
+  savingsPct: number;
+  sha256Hex: string;
+  verified: boolean;
 }
 
 export interface BrdTemplate {
@@ -204,10 +346,11 @@ export interface BrdTemplate {
     owner?: string;
     targetLaunchDate?: string;
     depth?: BrdDepth;
+    activePersonas?: PersonaRole[];
   }) => BrdDocument;
 }
 
-export type ViewMode = 'editor' | 'split' | 'preview';
+export type ViewMode = 'editor' | 'split' | 'preview' | 'screens';
 
 export interface HealthIssue {
   id: string;

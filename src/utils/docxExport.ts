@@ -285,6 +285,105 @@ export function buildDocxDocument(doc: BrdDocument): Document {
         }
         break;
 
+      case 'scenarios':
+        children.push(makeHeading('8. 🔍 Scenarios & Edge Cases (Plain Language)'));
+        if (doc.scenarios.length > 0) {
+          children.push(
+            makeStyledTable(
+              ['ID', 'Category', 'Scenario', 'Trigger', 'Expected Behavior', 'Simple Summary'],
+              doc.scenarios.map((s) => [
+                s.code,
+                s.category,
+                s.title,
+                s.trigger,
+                s.expectedBehavior,
+                s.nonTechSummary
+              ])
+            )
+          );
+        } else {
+          children.push(new Paragraph({ text: 'No scenarios recorded.' }));
+        }
+        break;
+
+      case 'governance':
+        children.push(makeHeading('9. 🏛️ Ops, Policy, Credit & Compliance Rules'));
+        if (doc.governanceRules.length > 0) {
+          children.push(
+            makeStyledTable(
+              ['Role', 'Rule', 'Plain-Language Policy', 'Exception Handling', 'SLA / Threshold'],
+              doc.governanceRules.map((g) => [
+                g.role.toUpperCase(),
+                g.ruleTitle,
+                g.plainLanguageRule,
+                g.exceptionHandling,
+                g.slaOrThreshold
+              ])
+            )
+          );
+        } else {
+          children.push(new Paragraph({ text: 'No governance rules recorded.' }));
+        }
+        break;
+
+      case 'screens':
+        children.push(makeHeading('10. 🖥️ High-Tech UI/UX Screen Blueprint'));
+        if (doc.screens.length > 0) {
+          children.push(
+            makeStyledTable(
+              ['Code', 'Screen Name', 'Purpose', 'Walkthrough & Business Rules'],
+              doc.screens.map((scr) => [
+                scr.code,
+                `${scr.emoji} ${scr.name}`,
+                scr.purpose,
+                `${scr.nonTechWalkthrough}\nRules: ${scr.businessRules.join(' | ')}`
+              ])
+            )
+          );
+        } else {
+          children.push(new Paragraph({ text: 'No screens designed.' }));
+        }
+        break;
+
+      case 'suggestions':
+        children.push(makeHeading('11. 💡 Missed Scenarios & Improvisations'));
+        if (doc.suggestions.length > 0) {
+          children.push(
+            makeStyledTable(
+              ['Status', 'Role', 'Suggestion', 'Why It Matters', 'Recommended Action'],
+              doc.suggestions.map((s) => [
+                s.applied ? 'Applied' : 'Suggested',
+                s.role.toUpperCase(),
+                s.title,
+                s.reasonWhyMissed,
+                s.payloadText
+              ])
+            )
+          );
+        } else {
+          children.push(new Paragraph({ text: 'No missed-scenario suggestions.' }));
+        }
+        break;
+
+      case 'attachments':
+        children.push(makeHeading('12. 🖼️ Reference Images & Mockups'));
+        if (doc.attachments.length > 0) {
+          children.push(
+            makeStyledTable(
+              ['File Name', 'Dimensions', 'Compressed Size', 'Notes'],
+              doc.attachments.map((a) => [
+                a.name,
+                a.width && a.height ? `${a.width}x${a.height}` : 'Image',
+                `${a.compressedBytes} B (${a.savingsPct}% saved)`,
+                a.notes
+              ])
+            )
+          );
+        } else {
+          children.push(new Paragraph({ text: 'No visual mockups attached.' }));
+        }
+        break;
+
       case 'risks':
         children.push(makeHeading('10. Risks & Mitigation Plan'));
         if (doc.risks.length > 0) {

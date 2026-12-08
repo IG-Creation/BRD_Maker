@@ -194,7 +194,7 @@ describe('BRD Maker End-to-End UI Workflows', () => {
 
     // 1-Pager depth switch
     await user.click(screen.getByRole('button', { name: '1-Pager' }));
-    expect(screen.getByText('1-Pager Mode')).toBeInTheDocument();
+    expect(screen.getByText(/One-Pager Mode/i)).toBeInTheDocument();
 
     // Health modal
     await user.click(screen.getByRole('button', { name: /Ready|Needs Polish|Draft Early/i }));

@@ -56,21 +56,21 @@ describe('BRD Maker All 12 Sections & Edge Scenarios', () => {
     expect(screen.getByText('4 requirement(s)')).toBeInTheDocument();
 
     // 8. Non-Functional Requirements: Inject Standard NFR SLA Pack
-    await user.click(screen.getByRole('button', { name: /8\. Non-Functional/i }));
+    await user.click(screen.getByRole('button', { name: /13\. Non-Functional/i }));
     await user.click(screen.getByRole('button', { name: /\+ Standard NFR SLA Pack/i }));
     expect(screen.getByText('6 NFR(s)')).toBeInTheDocument();
 
     // 9. Dependencies: Add entry
-    await user.click(screen.getByRole('button', { name: /9\. Assumptions/i }));
+    await user.click(screen.getByRole('button', { name: /14\. Assumptions/i }));
     await user.click(screen.getByRole('button', { name: /Add Entry/i }));
 
     // 10. Risks: Add risk
-    await user.click(screen.getByRole('button', { name: /10\. Risks/i }));
+    await user.click(screen.getByRole('button', { name: /15\. Risks/i }));
     await user.click(screen.getByRole('button', { name: /Add Risk/i }));
     expect(screen.getByDisplayValue('RSK-003')).toBeInTheDocument();
 
     // 11. Timeline: Add milestone
-    await user.click(screen.getByRole('button', { name: /11\. Implementation Timeline/i }));
+    await user.click(screen.getByRole('button', { name: /16\. Implementation Timeline/i }));
     await user.click(screen.getByRole('button', { name: /Add Milestone/i }));
     expect(
       within(screen.getByLabelText('BRD Section Editor')).getByText('Phase 4')
@@ -80,7 +80,7 @@ describe('BRD Maker All 12 Sections & Edge Scenarios', () => {
     ).toBeInTheDocument();
 
     // 12. Approvals & Revision History: Add approver & log revision
-    await user.click(screen.getByRole('button', { name: /12\. Sign-Off/i }));
+    await user.click(screen.getByRole('button', { name: /17\. Sign-Off/i }));
     await user.click(screen.getByRole('button', { name: /Add Approver/i }));
     await user.click(screen.getByRole('button', { name: /Log Revision Entry/i }));
     expect(screen.getByText(/Revision History \(2\)/i)).toBeInTheDocument();
@@ -89,15 +89,15 @@ describe('BRD Maker All 12 Sections & Edge Scenarios', () => {
     await user.click(screen.getByRole('button', { name: /^All$/i }));
     const editor = screen.getByLabelText('BRD Section Editor');
     expect(within(editor).getByRole('heading', { name: /1\. Document Control/i })).toBeInTheDocument();
-    expect(within(editor).getByRole('heading', { name: /12\. Sign-Off/i })).toBeInTheDocument();
+    expect(within(editor).getByRole('heading', { name: /17\. Sign-Off/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Hide Risks in document/i }));
     const preview = screen.getByLabelText('Live Executive Document Preview');
-    expect(within(preview).queryByRole('heading', { name: /10\. Risks/i })).not.toBeInTheDocument();
+    expect(within(preview).queryByRole('heading', { name: /Risks & Mitigation Plan/i })).not.toBeInTheDocument();
 
     const filterInput = screen.getByLabelText(/Filter sections or requirements/i);
     await user.type(filterInput, 'Scope');
     expect(screen.getByRole('button', { name: /5\. Scope Boundaries/i })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /11\. Implementation Timeline/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /16\. Implementation Timeline/i })).not.toBeInTheDocument();
   });
 });

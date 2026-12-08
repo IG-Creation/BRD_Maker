@@ -230,22 +230,27 @@ export function QuickModifyModal({
                 type="button"
                 className="action-tile"
                 onClick={() => {
-                  const targetDepth = doc.depth === 'express' ? 'standard' : 'express';
+                  const targetDepth =
+                    doc.depth === 'main-only'
+                      ? 'full'
+                      : doc.depth === 'one-pager' || doc.depth === 'express'
+                        ? 'main-only'
+                        : 'one-pager';
                   onApply((prev) => applyDepthPreset(prev, targetDepth));
                   onNotify(
                     'success',
-                    targetDepth === 'express'
-                      ? 'Switched to Express 1-Pager view.'
-                      : 'Restored all 12 standard BRD sections.'
+                    targetDepth === 'one-pager'
+                      ? 'Switched to One-Pager BRD view.'
+                      : targetDepth === 'main-only'
+                        ? 'Switched to Main Content Only (core flows, rules & screens).'
+                        : 'Restored Full 17-section Enterprise BRD.'
                   );
                 }}
               >
                 <Layers size={16} />
                 <div>
-                  <strong>
-                    {doc.depth === 'express' ? 'Expand to Full 12 Sections' : 'Convert to 1-Pager'}
-                  </strong>
-                  <span>Toggle executive brief vs full spec</span>
+                  <strong>Cycle Format: 1-Pager / Main Only / Full</strong>
+                  <span>Current: {doc.depth} — toggle without losing data</span>
                 </div>
               </button>
 

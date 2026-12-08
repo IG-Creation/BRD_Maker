@@ -6,11 +6,20 @@ import {
   BusinessObjective,
   FunctionalRequirement,
   MoscowPriority,
+  PersonaRole,
+  RequirementAttachment,
   RiskItem,
   ScopeItem,
   Stakeholder
 } from '../types/brd';
+import {
+  detectActivePersonas,
+  synthesizeGovernanceRules,
+  synthesizeMissedSuggestions,
+  synthesizePlainLanguageScenarios
+} from './agenticEngine';
 import { createId, formatCode, futureIsoDate, todayIsoDate } from './id';
+import { generateUiScreens } from './screenGenerator';
 
 export interface UrgentBriefInput {
   notes: string;
@@ -21,9 +30,15 @@ export interface UrgentBriefInput {
   owner?: string;
   targetLaunchDate?: string;
   status?: BrdStatus;
+  activePersonas?: PersonaRole[];
+  attachments?: RequirementAttachment[];
 }
 
 const DOMAIN_KEYWORDS: Array<{ templateId: string; keywords: string[] }> = [
+  {
+    templateId: 'credit-lending',
+    keywords: ['credit', 'loan', 'underwrit', 'emi', 'bnpl', 'lending', 'bureau', 'repayment', 'exposure', 'kyc', 'aml', 'nbfc']
+  },
   {
     templateId: 'api-integration',
     keywords: ['api', 'webhook', 'endpoint', 'sync', 'erp', 'crm', 'integration', 'payload', 'oauth', 'rest', 'graphql']
@@ -130,21 +145,38 @@ export function generateUrgentBrd(input: UrgentBriefInput): BrdDocument {
 
   const template = getTemplateById(resolvedTemplateId);
   const derivedTitle = input.title?.trim() || deriveTitleFromNotes(trimmedNotes);
+  const resolvedPersonas =
+    input.activePersonas && input.activePersonas.length > 0
+      ? input.activePersonas
+      : detectActivePersonas(`${input.title || ''} ${trimmedNotes}`, resolvedTemplateId);
 
   const doc = template.build({
     title: derivedTitle || undefined,
     projectName: input.projectName?.trim() || undefined,
     owner: input.owner?.trim() || undefined,
     targetLaunchDate: input.targetLaunchDate?.trim() || undefined,
-    depth: input.depth
+    depth: input.depth,
+    activePersonas: resolvedPersonas
   });
 
   doc.depth = input.depth;
+  doc.activePersonas = resolvedPersonas;
   doc.enabledSections = enabledSectionsForDepth(input.depth);
   doc.metadata.status = input.status ?? (trimmedNotes.toLowerCase().includes('urgent') ? 'Urgent' : doc.metadata.status);
   doc.metadata.lastUpdated = todayIsoDate();
+  if (input.attachments && input.attachments.length > 0) {
+    doc.attachments = [...input.attachments];
+  }
 
   if (!trimmedNotes) {
+    doc.screens = generateUiScreens(
+      doc.metadata.title,
+      '',
+      doc.functionalRequirements,
+      doc.governanceRules,
+      resolvedPersonas,
+      doc.attachments
+    );
     return doc;
   }
 
@@ -321,13 +353,41 @@ export function generateUrgentBrd(input: UrgentBriefInput): BrdDocument {
     doc.metadata.targetLaunchDate = futureIsoDate(21);
   }
 
+  const imageContext = doc.attachments.map((a) => `${a.name} ${a.notes}`).join(' ');
+  const combinedBrief = `${trimmedNotes} ${imageContext}`.trim();
+  doc.scenarios = synthesizePlainLanguageScenarios(
+    doc.metadata.title,
+    combinedBrief,
+    doc.functionalRequirements,
+    resolvedPersonas
+  );
+  doc.governanceRules = synthesizeGovernanceRules(
+    doc.metadata.title,
+    combinedBrief,
+    resolvedPersonas
+  );
+  doc.suggestions = synthesizeMissedSuggestions(
+    doc.metadata.title,
+    combinedBrief,
+    doc.functionalRequirements,
+    resolvedPersonas
+  );
+  doc.screens = generateUiScreens(
+    doc.metadata.title,
+    combinedBrief,
+    doc.functionalRequirements,
+    doc.governanceRules,
+    resolvedPersonas,
+    doc.attachments
+  );
+
   doc.revisions = [
     {
       id: createId('rev'),
       version: doc.metadata.version,
       date: todayIsoDate(),
       author: doc.metadata.owner,
-      summary: `Generated via Urgent Brief Studio (${template.name}, ${input.depth} mode).`
+      summary: `Generated via Agentic BRD Studio (${template.name}, ${input.depth} mode).`
     }
   ];
 

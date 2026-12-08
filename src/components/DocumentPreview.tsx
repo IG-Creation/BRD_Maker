@@ -17,7 +17,12 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
             <span className="doc-code">{doc.metadata.docCode}</span>
             <span className="doc-badge">{doc.metadata.status}</span>
             <span className="doc-version">Version {doc.metadata.version}</span>
-            {doc.depth === 'express' && <span className="doc-badge express">1-Pager Mode</span>}
+            {(doc.depth === 'express' || doc.depth === 'one-pager') && (
+              <span className="doc-badge express">📄 One-Pager Mode</span>
+            )}
+            {doc.depth === 'main-only' && (
+              <span className="doc-badge express">⚡ Main Content Only</span>
+            )}
           </div>
           <h1 className="doc-title">{doc.metadata.title || 'Untitled Business Requirements Document'}</h1>
           <div className="doc-submeta">
@@ -307,6 +312,165 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
                         ))}
                       </tbody>
                     </table>
+                  )}
+                </section>
+              );
+
+            case 'scenarios':
+              return (
+                <section
+                  key={sectionId}
+                  className="doc-section"
+                  onClick={() => onJumpToSection('scenarios')}
+                >
+                  <h2>🔍 Scenarios & Edge Cases (Plain Language)</h2>
+                  {doc.scenarios.length === 0 ? (
+                    <p className="doc-empty">No scenarios added yet.</p>
+                  ) : (
+                    <table className="doc-table">
+                      <thead>
+                        <tr>
+                          <th>ID</th>
+                          <th>Category</th>
+                          <th>Scenario & Trigger</th>
+                          <th>Expected Behavior</th>
+                          <th>Simple Summary</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {doc.scenarios.map((sc) => (
+                          <tr key={sc.id}>
+                            <td className="mono">{sc.code}</td>
+                            <td>{sc.category}</td>
+                            <td>
+                              <strong>{sc.title}</strong>
+                              <div className="subtext">{sc.trigger}</div>
+                            </td>
+                            <td>{sc.expectedBehavior}</td>
+                            <td>{sc.nonTechSummary}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </section>
+              );
+
+            case 'governance':
+              return (
+                <section
+                  key={sectionId}
+                  className="doc-section"
+                  onClick={() => onJumpToSection('governance')}
+                >
+                  <h2>🏛️ Ops, Policy, Credit & Compliance Rules</h2>
+                  {doc.governanceRules.length === 0 ? (
+                    <p className="doc-empty">No governance rules specified.</p>
+                  ) : (
+                    <table className="doc-table">
+                      <thead>
+                        <tr>
+                          <th>Role</th>
+                          <th>Rule</th>
+                          <th>Plain-Language Policy</th>
+                          <th>Exception Handling</th>
+                          <th>SLA / Threshold</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {doc.governanceRules.map((g) => (
+                          <tr key={g.id}>
+                            <td>{g.role.toUpperCase()}</td>
+                            <td>
+                              <strong>{g.ruleTitle}</strong>
+                            </td>
+                            <td>{g.plainLanguageRule}</td>
+                            <td>{g.exceptionHandling}</td>
+                            <td>{g.slaOrThreshold}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </section>
+              );
+
+            case 'screens':
+              return (
+                <section
+                  key={sectionId}
+                  className="doc-section"
+                  onClick={() => onJumpToSection('screens')}
+                >
+                  <h2>🖥️ High-Tech UI/UX Screen Blueprints</h2>
+                  {doc.screens.length === 0 ? (
+                    <p className="doc-empty">No UI screens designed yet.</p>
+                  ) : (
+                    <div className="doc-list">
+                      {doc.screens.map((scr) => (
+                        <div key={scr.id} className="doc-callout">
+                          <strong>
+                            {scr.code}: {scr.emoji} {scr.name}
+                          </strong>{' '}
+                          — {scr.purpose}
+                          <div className="subtext">{scr.nonTechWalkthrough}</div>
+                          {scr.businessRules.length > 0 && (
+                            <div className="subtext">
+                              <strong>Rules:</strong> {scr.businessRules.join(' • ')}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              );
+
+            case 'suggestions':
+              return (
+                <section
+                  key={sectionId}
+                  className="doc-section"
+                  onClick={() => onJumpToSection('suggestions')}
+                >
+                  <h2>💡 Missed Scenarios & Improvisations</h2>
+                  {doc.suggestions.length === 0 ? (
+                    <p className="doc-empty">No pending suggestions.</p>
+                  ) : (
+                    <div className="doc-list">
+                      {doc.suggestions.map((sug) => (
+                        <div key={sug.id} className="doc-callout">
+                          <strong>
+                            {sug.applied ? '✅' : '💡'} {sug.title}
+                          </strong>{' '}
+                          ({sug.impact} Impact)
+                          <div className="subtext">{sug.reasonWhyMissed}</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              );
+
+            case 'attachments':
+              return (
+                <section
+                  key={sectionId}
+                  className="doc-section"
+                  onClick={() => onJumpToSection('attachments')}
+                >
+                  <h2>🖼️ Reference Images & Mockups</h2>
+                  {doc.attachments.length === 0 ? (
+                    <p className="doc-empty">No visual attachments uploaded.</p>
+                  ) : (
+                    <div className="attachment-grid">
+                      {doc.attachments.map((att) => (
+                        <div key={att.id} className="doc-callout">
+                          <img src={att.dataUrl} alt={att.name} className="attachment-thumb" />
+                          <strong>{att.name}</strong> ({att.savingsPct}% compressed) — {att.notes}
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </section>
               );

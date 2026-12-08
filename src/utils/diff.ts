@@ -136,6 +136,30 @@ export function compareBrdDocuments(prev: BrdDocument, curr: BrdDocument): DiffC
   );
   changes.push(
     ...compareNamedArray(
+      'Scenarios & Edge Cases',
+      prev.scenarios,
+      curr.scenarios,
+      (s) => `${s.code}: ${s.title}`
+    )
+  );
+  changes.push(
+    ...compareNamedArray(
+      'Governance Rules',
+      prev.governanceRules,
+      curr.governanceRules,
+      (g) => `${g.role}: ${g.ruleTitle}`
+    )
+  );
+  changes.push(
+    ...compareNamedArray(
+      'UI/UX Screens',
+      prev.screens,
+      curr.screens,
+      (scr) => `${scr.code}: ${scr.name}`
+    )
+  );
+  changes.push(
+    ...compareNamedArray(
       'Risks',
       prev.risks,
       curr.risks,

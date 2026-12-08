@@ -184,6 +184,89 @@ export function exportBrdToMarkdown(doc: BrdDocument): string {
         lines.push('');
         break;
 
+      case 'scenarios':
+        lines.push('## 🔍 Scenarios & Edge Cases (Plain Language)');
+        lines.push('');
+        if (doc.scenarios.length === 0) {
+          lines.push('_No scenarios added yet._');
+        } else {
+          lines.push('| ID | Category | Scenario | Trigger | Expected System Behavior | Simple Summary |');
+          lines.push('| --- | --- | --- | --- | --- | --- |');
+          for (const sc of doc.scenarios) {
+            lines.push(
+              `| ${escapePipe(sc.code)} | ${escapePipe(sc.category)} | ${escapePipe(sc.title)} | ${escapePipe(sc.trigger)} | ${escapePipe(sc.expectedBehavior)} | ${escapePipe(sc.nonTechSummary)} |`
+            );
+          }
+        }
+        lines.push('');
+        break;
+
+      case 'governance':
+        lines.push('## 🏛️ Ops, Policy, Credit & Compliance Rules');
+        lines.push('');
+        if (doc.governanceRules.length === 0) {
+          lines.push('_No governance rules specified._');
+        } else {
+          lines.push('| Role | Rule | Plain-Language Policy | Exception Handling | SLA / Threshold |');
+          lines.push('| --- | --- | --- | --- | --- |');
+          for (const g of doc.governanceRules) {
+            lines.push(
+              `| ${escapePipe(g.role.toUpperCase())} | ${escapePipe(g.ruleTitle)} | ${escapePipe(g.plainLanguageRule)} | ${escapePipe(g.exceptionHandling)} | ${escapePipe(g.slaOrThreshold)} |`
+            );
+          }
+        }
+        lines.push('');
+        break;
+
+      case 'screens':
+        lines.push('## 🖥️ High-Tech UI/UX Screen Specifications');
+        lines.push('');
+        if (doc.screens.length === 0) {
+          lines.push('_No UI screens designed yet._');
+        } else {
+          for (const scr of doc.screens) {
+            lines.push(`### ${scr.code}: ${scr.emoji} ${scr.name}`);
+            lines.push(`- **Purpose:** ${scr.purpose}`);
+            lines.push(`- **How It Works:** ${scr.nonTechWalkthrough}`);
+            if (scr.businessRules.length > 0) {
+              lines.push(`- **Rules:** ${scr.businessRules.join(' • ')}`);
+            }
+            lines.push('');
+          }
+        }
+        lines.push('');
+        break;
+
+      case 'suggestions':
+        lines.push('## 💡 Missed Scenarios & Improvisation Checklist');
+        lines.push('');
+        if (doc.suggestions.length === 0) {
+          lines.push('_No pending suggestions._');
+        } else {
+          for (const sug of doc.suggestions) {
+            lines.push(
+              `- [${sug.applied ? 'x' : ' '}] **${sug.title}** (${sug.impact} Impact) — ${sug.reasonWhyMissed}`
+            );
+          }
+        }
+        lines.push('');
+        break;
+
+      case 'attachments':
+        lines.push('## 🖼️ Reference Images & Mockups');
+        lines.push('');
+        if (doc.attachments.length === 0) {
+          lines.push('_No visual attachments uploaded._');
+        } else {
+          for (const att of doc.attachments) {
+            lines.push(
+              `- **${att.name}** (${att.compressedBytes} bytes, ${att.savingsPct}% compressed) — ${att.notes}`
+            );
+          }
+        }
+        lines.push('');
+        break;
+
       case 'risks':
         lines.push('## 10. Risks & Mitigation Plan');
         lines.push('');

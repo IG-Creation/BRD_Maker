@@ -7,12 +7,27 @@ import { HealthModal } from './components/HealthModal';
 import { ImportModal } from './components/ImportModal';
 import { QuickCreateModal } from './components/QuickCreateModal';
 import { QuickModifyModal } from './components/QuickModifyModal';
+import { ScreenStudio } from './components/ScreenStudio';
 import { SectionEditor } from './components/SectionEditor';
 import { SidebarOutline } from './components/SidebarOutline';
 import { SnapshotModal } from './components/SnapshotModal';
+import { SupabaseModal } from './components/SupabaseModal';
 import { ToastContainer, ToastMessage } from './components/Toast';
 import { useBrdHistory } from './hooks/useBrdHistory';
-import { AiSettings, BrdDepth, BrdDocument, BrdSnapshot, SectionId, ViewMode } from './types/brd';
+import {
+  AiSettings,
+  BrdDepth,
+  BrdDocument,
+  BrdSnapshot,
+  SectionId,
+  SupabaseConfig,
+  ViewMode
+} from './types/brd';
+import {
+  loadSupabaseConfig,
+  saveSupabaseConfig,
+  syncBrdToSupabase
+} from './utils/supabaseSync';
 import { evaluateBrdHealth } from './utils/brdHealth';
 import { applyDepthPreset } from './utils/brdModifiers';
 import { exportBrdToDocxBlob } from './utils/docxExport';
@@ -47,6 +62,7 @@ export function App() {
   const [activeDocId, setActiveDocId] = useState<string>(initialActiveId);
   const [snapshots, setSnapshots] = useState<BrdSnapshot[]>(() => loadAllSnapshots());
   const [aiSettings, setAiSettings] = useState<AiSettings>(() => loadAiSettings());
+  const [supabaseConfig, setSupabaseConfig] = useState<SupabaseConfig>(() => loadSupabaseConfig());
   const [theme, setTheme] = useState<'light' | 'dark'>(() => loadTheme());
 
   const [viewMode, setViewMode] = useState<ViewMode>('split');
@@ -60,6 +76,7 @@ export function App() {
   const [healthOpen, setHealthOpen] = useState(false);
   const [snapshotOpen, setSnapshotOpen] = useState(false);
   const [aiSettingsOpen, setAiSettingsOpen] = useState(false);
+  const [supabaseOpen, setSupabaseOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const initialDoc = useMemo(
@@ -104,6 +121,15 @@ export function App() {
     saveAllSnapshots(snapshots);
   }, [snapshots]);
 
+  // Optional auto-sync compressed BRD to Supabase when enabled & configured
+  useEffect(() => {
+    if (!supabaseConfig.autoSync || !supabaseConfig.anonKey.trim()) return;
+    const timer = setTimeout(() => {
+      syncBrdToSupabase(doc, supabaseConfig).catch(() => {});
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [doc, supabaseConfig]);
+
   // Global keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -117,6 +143,7 @@ export function App() {
         setHealthOpen(false);
         setSnapshotOpen(false);
         setAiSettingsOpen(false);
+        setSupabaseOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -219,10 +246,26 @@ export function App() {
     applyChange((prev) => applyDepthPreset(prev, depth));
     notify(
       'info',
-      depth === 'express'
-        ? '1-Pager Express mode enabled (essential sections active).'
-        : `Switched to ${depth} BRD structure (all 12 sections active).`
+      depth === 'one-pager' || depth === 'express'
+        ? 'One-Pager BRD mode enabled.'
+        : depth === 'main-only'
+          ? 'Main Content Only mode enabled (only core flows, rules, edge cases & screens).'
+          : 'Switched to Full Enterprise BRD (all 17 sections active).'
     );
+  };
+
+  const handlePullSupabaseDocs = (pulled: BrdDocument[]) => {
+    if (pulled.length === 0) return;
+    setDocs((prev) => {
+      const mergedMap = new Map<string, BrdDocument>();
+      for (const d of pulled) mergedMap.set(d.id, d);
+      for (const d of prev) if (!mergedMap.has(d.id)) mergedMap.set(d.id, d);
+      const next = Array.from(mergedMap.values());
+      saveStoredDocuments(next);
+      return next;
+    });
+    setActiveDocId(pulled[0].id);
+    resetHistory(cloneBrd(pulled[0]));
   };
 
   const handleSaveSnapshot = (label: string) => {
@@ -302,6 +345,7 @@ export function App() {
         canUndo={canUndo}
         canRedo={canRedo}
         hasAiKey={Boolean(aiSettings.apiKey.trim())}
+        hasSupabase={Boolean(supabaseConfig.anonKey.trim())}
         onSelectDoc={handleSelectDoc}
         onUndo={undo}
         onRedo={redo}
@@ -313,6 +357,7 @@ export function App() {
         onOpenHealth={() => setHealthOpen(true)}
         onOpenSnapshots={() => setSnapshotOpen(true)}
         onOpenAiSettings={() => setAiSettingsOpen(true)}
+        onOpenSupabase={() => setSupabaseOpen(true)}
         onExportDocx={handleExportDocx}
         onExportMarkdown={handleExportMarkdown}
         onExportJson={handleExportJson}
@@ -344,7 +389,7 @@ export function App() {
             onFilterChange={setFilterQuery}
             onSelectSection={(sec) => {
               setActiveSection(sec);
-              if (viewMode === 'preview') setViewMode('split');
+              if (viewMode === 'preview' || viewMode === 'screens') setViewMode('split');
               setMobileSidebarOpen(false);
             }}
             onToggleSection={handleToggleSection}
@@ -357,19 +402,38 @@ export function App() {
           />
         </div>
 
-        {viewMode !== 'preview' && (
-          <SectionEditor
-            doc={doc}
-            activeSection={activeSection}
-            filterQuery={filterQuery}
-            onChange={applyChange}
-            onSelectSection={setActiveSection}
-            onToggleSection={handleToggleSection}
-            onNotify={notify}
-          />
+        {viewMode === 'screens' ? (
+          <section className="editor-pane no-print" aria-label="High-Tech UI/UX Screen Studio">
+            <div className="section-card">
+              <div className="section-card-header">
+                <div>
+                  <h2 className="section-title">🖥️ High-Tech UI/UX Interactive Screen Studio</h2>
+                  <p className="section-desc">
+                    Click through live prototypes, test validations, trigger Policy/Credit flags, and switch Desktop/Mobile layouts.
+                  </p>
+                </div>
+              </div>
+              <ScreenStudio doc={doc} onChange={applyChange} onNotify={notify} />
+            </div>
+          </section>
+        ) : (
+          viewMode !== 'preview' && (
+            <SectionEditor
+              doc={doc}
+              activeSection={activeSection}
+              filterQuery={filterQuery}
+              supabaseConfig={supabaseConfig}
+              onChange={applyChange}
+              onSelectSection={setActiveSection}
+              onToggleSection={handleToggleSection}
+              onNotify={notify}
+            />
+          )
         )}
 
-        <div className={`preview-wrapper ${viewMode === 'editor' ? 'print-only-hidden' : ''}`}>
+        <div
+          className={`preview-wrapper ${viewMode === 'editor' || viewMode === 'screens' ? 'print-only-hidden' : ''}`}
+        >
           <DocumentPreview
             doc={doc}
             onJumpToSection={(sec) => {
@@ -383,6 +447,7 @@ export function App() {
       <QuickCreateModal
         isOpen={quickCreateOpen}
         aiSettings={aiSettings}
+        supabaseConfig={supabaseConfig}
         onClose={() => setQuickCreateOpen(false)}
         onCreate={handleCreateDoc}
         onOpenAiSettings={() => setAiSettingsOpen(true)}
@@ -434,6 +499,19 @@ export function App() {
           setAiSettings(next);
           saveAiSettings(next);
         }}
+        onNotify={notify}
+      />
+
+      <SupabaseModal
+        isOpen={supabaseOpen}
+        config={supabaseConfig}
+        doc={doc}
+        onClose={() => setSupabaseOpen(false)}
+        onSaveConfig={(next) => {
+          setSupabaseConfig(next);
+          saveSupabaseConfig(next);
+        }}
+        onPullDocs={handlePullSupabaseDocs}
         onNotify={notify}
       />
 

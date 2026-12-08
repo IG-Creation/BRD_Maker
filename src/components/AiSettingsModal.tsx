@@ -73,9 +73,12 @@ export function AiSettingsModal({
                 value={provider}
                 onChange={(e) => handleProviderChange(e.target.value as AiProvider)}
               >
-                <option value="gemini">Google Gemini</option>
-                <option value="openai">OpenAI (or Compatible)</option>
+                <option value="gemini">Google Gemini (Generous Free Tier)</option>
+                <option value="groq">Groq (Ultra-Fast Free Tier)</option>
+                <option value="openrouter">OpenRouter (Free &amp; Multi-Model)</option>
+                <option value="ollama">Local Ollama (100% Free, Zero Credits)</option>
                 <option value="anthropic">Anthropic Claude</option>
+                <option value="openai">OpenAI (or Compatible)</option>
               </select>
             </label>
             <label className="field">

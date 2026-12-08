@@ -1,5 +1,5 @@
 import { getTemplateById } from '../data/templates';
-import { AiSettings, BrdDocument, BrdSnapshot } from '../types/brd';
+import { AiProvider, AiSettings, BrdDocument, BrdSnapshot } from '../types/brd';
 import { hydrateBrdDocument } from './markdownImport';
 
 const KEYS = {
@@ -89,8 +89,20 @@ export function loadAiSettings(): AiSettings {
   }
   try {
     const parsed = JSON.parse(raw) as Partial<AiSettings>;
+    const validProviders: AiProvider[] = [
+      'gemini',
+      'openai',
+      'anthropic',
+      'groq',
+      'openrouter',
+      'ollama'
+    ];
+    const provider: AiProvider =
+      parsed.provider && validProviders.includes(parsed.provider as AiProvider)
+        ? (parsed.provider as AiProvider)
+        : 'gemini';
     return {
-      provider: parsed.provider === 'openai' || parsed.provider === 'anthropic' ? parsed.provider : 'gemini',
+      provider,
       apiKey: parsed.apiKey || '',
       model: parsed.model || 'gemini-2.5-flash',
       customBaseUrl: parsed.customBaseUrl

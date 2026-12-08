@@ -1,0 +1,78 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import App from '../App';
+
+describe('BRD Maker Agentic Studio, 3 Modes, Interactive Screens & Supabase UI', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('switches to Main Only mode and applies missed-scenario suggestions into BRD & screens', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Switch to Main Content Only mode
+    await user.click(screen.getByRole('button', { name: 'Main Only' }));
+    const preview = screen.getByLabelText('Live Executive Document Preview');
+    expect(within(preview).getByText(/Main Content Only/i)).toBeInTheDocument();
+    expect(
+      within(preview).queryByRole('heading', { name: /3\. Business Objectives/i })
+    ).not.toBeInTheDocument();
+
+    // Open Missed Scenarios & Improvisations and apply one suggestion
+    await user.click(screen.getByRole('button', { name: /11\. Missed Scenarios/i }));
+    const applyBtns = screen.getAllByRole('button', { name: /Add to BRD & Screens/i });
+    expect(applyBtns.length).toBeGreaterThan(0);
+    await user.click(applyBtns[0]);
+    expect(screen.getByText(/to BRD & updated UI screens!/i)).toBeInTheDocument();
+  });
+
+  it('interacts with High-Tech UI/UX Screen Studio (Form validation, live submit, Maker-Checker review)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Enter Screens view mode
+    await user.click(screen.getByRole('button', { name: /^Screens$/i }));
+    const studio = screen.getByLabelText('High-Tech UI/UX Screen Studio');
+    expect(within(studio).getByText(/SCR-01:/i)).toBeInTheDocument();
+
+    // Toggle Mobile viewport
+    await user.click(within(studio).getByRole('button', { name: 'Mobile screen viewport' }));
+
+    // Open Smart Request Form (SCR-02) via "+ New Request"
+    await user.click(within(studio).getByRole('button', { name: /New Request/i }));
+    // Try submitting empty required fields -> shows validation error
+    await user.click(within(studio).getByRole('button', { name: /Submit Request/i }));
+    expect(within(studio).getByText(/cannot be left blank/i)).toBeInTheDocument();
+
+    // Fill required name and submit
+    const nameInput = within(studio).getByPlaceholderText(/Enter clear name/i);
+    await user.type(nameInput, 'Enterprise Billing Approval');
+    await user.click(within(studio).getByRole('button', { name: /Submit Request/i }));
+
+    // Navigates back to Command Hub (SCR-01) with newly created record
+    expect(within(studio).getByText('Enterprise Billing Approval')).toBeInTheDocument();
+
+    // Go to Review screen (SCR-03) and test Policy Head mandatory rejection note
+    const reviewButtons = within(studio).getAllByRole('button', { name: /Review/i });
+    await user.click(reviewButtons[0]);
+    await user.click(within(studio).getByRole('button', { name: /Reject with Reason/i }));
+    expect(within(studio).getByText(/Policy Head Rule:/i)).toBeInTheDocument();
+
+    await user.click(within(studio).getByRole('button', { name: /Approve & Proceed/i }));
+    expect(within(studio).getByText('Approved')).toBeInTheDocument();
+  });
+
+  it('opens Supabase + Master_Compressor modal prefilled with user project URL', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Supabase sync' }));
+    const dialog = screen.getByRole('dialog');
+    expect(
+      within(dialog).getByDisplayValue('https://hqvecofxuxujgboxposc.supabase.co')
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText(/First-Time Table Setup/i)).toBeInTheDocument();
+  });
+});

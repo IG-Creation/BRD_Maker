@@ -1,8 +1,15 @@
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Plus } from 'lucide-react';
 import { SECTION_META } from '../data/templates';
-import { BrdDocument, BrdStatus, SectionId } from '../types/brd';
+import { BrdDocument, BrdStatus, SectionId, SupabaseConfig } from '../types/brd';
 import { bumpVersionString } from '../utils/brdModifiers';
 import { createId, todayIsoDate } from '../utils/id';
+import { ScreenStudio } from './ScreenStudio';
+import {
+  AttachmentsEditor,
+  GovernanceEditor,
+  ScenariosEditor,
+  SuggestionsEditor
+} from './sections/AgenticSections';
 import {
   ApprovalsRevisionsEditor,
   DependenciesEditor,
@@ -22,6 +29,7 @@ interface SectionEditorProps {
   doc: BrdDocument;
   activeSection: SectionId | 'all';
   filterQuery: string;
+  supabaseConfig?: SupabaseConfig;
   onChange: (updater: (prev: BrdDocument) => BrdDocument) => void;
   onSelectSection: (section: SectionId | 'all') => void;
   onToggleSection: (section: SectionId) => void;
@@ -34,6 +42,7 @@ export function SectionEditor({
   doc,
   activeSection,
   filterQuery,
+  supabaseConfig,
   onChange,
   onSelectSection,
   onToggleSection,
@@ -301,6 +310,23 @@ export function SectionEditor({
           <FunctionalRequirementsEditor
             doc={doc}
             filterQuery={filterQuery}
+            onChange={onChange}
+            onNotify={onNotify}
+          />
+        );
+      case 'scenarios':
+        return <ScenariosEditor doc={doc} onChange={onChange} onNotify={onNotify} />;
+      case 'governance':
+        return <GovernanceEditor doc={doc} onChange={onChange} onNotify={onNotify} />;
+      case 'screens':
+        return <ScreenStudio doc={doc} onChange={onChange} onNotify={onNotify} />;
+      case 'suggestions':
+        return <SuggestionsEditor doc={doc} onChange={onChange} onNotify={onNotify} />;
+      case 'attachments':
+        return (
+          <AttachmentsEditor
+            doc={doc}
+            supabaseConfig={supabaseConfig}
             onChange={onChange}
             onNotify={onNotify}
           />

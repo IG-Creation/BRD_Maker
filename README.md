@@ -1,36 +1,33 @@
-# BRD Maker — Rapid Product Requirements Studio
+# BRD Maker — Agentic Product Head & UI/UX Studio
 
-A fast, client-side Business Requirements Document (BRD) studio built for Product Managers who need to create executive-ready BRDs in minutes under urgent timelines and apply bulk or surgical modifications effortlessly.
+A fast, zero-credit-limit Business Requirements Document (BRD) & Interactive UI/UX Screen Studio for Product Managers — integrated with [`IG-Creation/Master_Compressor`](https://ig-creation.github.io/Master_Compressor/) (`LLP1` lossless binary compression + WebP image compression) and **Supabase** (`https://hqvecofxuxujgboxposc.supabase.co`).
 
 ## Live Deployment
 
-Configured for GitHub Pages directly from `main` branch `/docs`:
+Deployed directly via GitHub Pages from `main` branch `/docs`:
 `https://ig-creation.github.io/BRD_Maker/`
 
 ## Key Capabilities
 
-- **60-Second Urgent BRD Generator**: Paste raw meeting notes, Slack/Teams threads, or a quick idea — auto-detects the domain blueprint (SaaS B2B, API/Webhooks, AI Copilot, E-Commerce Checkout, Mobile App, Internal Ops, or Blank) and synthesizes structured objectives, scope, functional requirements, acceptance criteria, and risks with zero API key required.
-- **Rapid Modification Hub (`Ctrl+K`)**:
-  - Global Find & Replace across all 12 BRD sections (with match case / whole word & live match count)
-  - 1-click **Auto-Fill Missing Given/When/Then Acceptance Criteria**
-  - 1-click **Renumber IDs** (`FR-001`, `NFR-001`, `RSK-001`)
-  - 1-click **Inject Standard NFR SLA Pack** (Performance, Security, 99.9% Availability, WCAG 2.1 AA, Observability, Audit)
-  - 1-click **Move Scope** (`In-Scope <-> Out-of-Scope` or defer an FR straight to Out-of-Scope)
-  - Toggle **Express 1-Pager**, **Standard**, or **Enterprise Full** depth
-- **Optional BYO AI Assistant**: Connect your own Gemini, OpenAI, or Anthropic API key (stored strictly in browser `localStorage`) for AI drafting and natural-language quick edits.
-- **BRD Readiness Health Score**: Real-time 10-point PM quality audit with jump-to-section fixes.
-- **Version Snapshots, Visual Diff & Undo/Redo**: Save named checkpoints before stakeholder reviews, compare changes, restore any version, or undo/redo edits.
-- **Instant Multi-Format Exports**:
-  - Formatted Microsoft Word (`.docx`)
-  - Print / Save as PDF
-  - Markdown (`.md`) & lossless JSON Backup (`.brd.json`)
-  - 1-click copy for **Markdown**, **1-Page Slack/Teams Brief**, and **Jira / Confluence Wiki**
-- **Resilient Import**: Import `.brd.json`, structured `.md`, or raw `.txt` notes.
+- **Unlimited Multi-Persona Agentic Engine (Zero Credit Limits)**: Acts simultaneously as **🎯 Senior Product Head**, **🎨 Senior UI/UX Designer**, **⚙️ Senior Operations Manager**, **📜 Policy Head**, **💳 Credit Head**, and **🛡️ Compliance Head** — writing in simple plain English with emojis & icons while covering 100% of business rules, failure retries, maker-checker controls, and edge cases.
+- **3 BRD Output Formats**:
+  - **📄 One-Pager BRD**: Crisp executive brief
+  - **⚡ Main Content Only**: Core requirements, user flows, edge cases, multi-role rules, and UI screens only (strips out ceremonial Objectives/Stakeholders/Approvals)
+  - **📚 Full Enterprise BRD**: Complete 17-section executive specification
+- **🖥️ High-Tech Functional UI/UX Screen Studio**: Generates interactive, clickable prototypes (`📊 Command Hub`, `📝 Smart Intake Form`, `⚖️ Maker-Checker Review`, `🛡️ Audit Trail`) with live form validations, Policy/Credit threshold alerts, Desktop/Mobile viewports, business-rule specs, and downloadable standalone HTML blueprints.
+- **💡 Missed Scenarios & Improvisations Finder**: Automatically spots gaps across every persona and lets you apply fixes to both the BRD and UI screens in 1 click.
+- **🖼️ Multi-Modal Requirement Input + `Master_Compressor` (`LLP1`) + Supabase Sync**: Upload/compress screenshots & mockups (WebP + SHA-256) and sync compressed BRDs (`LLP1` gzip + CRC32 + SHA-256 `BYTEA`) directly to your Supabase project (`compressed_records` + `brd-assets`).
+- **Optional External AI Copilot**: Optionally attach your own Gemini, Groq, OpenRouter, local Ollama, Claude, or OpenAI key (stored strictly in browser `localStorage`).
+- **Rapid Modification & Enterprise Exports**: Global Find & Replace (`Ctrl+K`), Auto-Fill Given/When/Then ACs, Version Snapshots & Diff, Undo/Redo, plus `.docx`, Print/PDF, `.md`, `.brd.json`, Slack brief, and Jira/Confluence exports.
 
-## Development & Verification
+## Supabase Setup (`Master_Compressor` Schema)
+
+1. Run [supabase/migrations/20261208000000_brd_maker_master_compressor.sql](supabase/migrations/20261208000000_brd_maker_master_compressor.sql) once in your Supabase SQL Editor (also copyable directly inside the **Supabase** modal in the app).
+2. Open the **Supabase** button in the top bar and paste your project's Anon/Publishable Key to enable live `LLP1` compressed cloud sync & image bucket uploads.
+
+## Verification
 
 ```bash
 npm install
-npm run dev        # Start local dev server
-npm run verify     # Typecheck + Vitest suite + production build to docs/
+npm run verify     # tsc --noEmit + 39 Vitest tests + production build to docs/
 ```

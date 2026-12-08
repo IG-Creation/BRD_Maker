@@ -91,18 +91,28 @@ export function isValidBrdJson(candidate: unknown): candidate is BrdDocument {
 
 export function hydrateBrdDocument(raw: Partial<BrdDocument>): BrdDocument {
   const base = getTemplateById('blank').build();
+  const mergedOrder =
+    Array.isArray(raw.sectionOrder) && raw.sectionOrder.length > 0
+      ? [
+          ...raw.sectionOrder,
+          ...DEFAULT_SECTION_ORDER.filter((id) => !raw.sectionOrder!.includes(id))
+        ]
+      : [...DEFAULT_SECTION_ORDER];
+
   return {
     ...base,
     ...raw,
     id: raw.id || createId('brd'),
     createdAt: raw.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString(),
-    sectionOrder:
-      Array.isArray(raw.sectionOrder) && raw.sectionOrder.length > 0
-        ? raw.sectionOrder
-        : [...DEFAULT_SECTION_ORDER],
+    depth: raw.depth || 'full',
+    activePersonas:
+      Array.isArray(raw.activePersonas) && raw.activePersonas.length > 0
+        ? raw.activePersonas
+        : base.activePersonas,
+    sectionOrder: mergedOrder,
     enabledSections: {
-      ...enabledSectionsForDepth(raw.depth || 'standard'),
+      ...enabledSectionsForDepth(raw.depth || 'full'),
       ...(raw.enabledSections || {})
     },
     metadata: {
@@ -121,6 +131,11 @@ export function hydrateBrdDocument(raw: Partial<BrdDocument>): BrdDocument {
     outOfScope: Array.isArray(raw.outOfScope) ? raw.outOfScope : [],
     personasFlows: Array.isArray(raw.personasFlows) ? raw.personasFlows : [],
     functionalRequirements: Array.isArray(raw.functionalRequirements) ? raw.functionalRequirements : [],
+    scenarios: Array.isArray(raw.scenarios) ? raw.scenarios : base.scenarios,
+    governanceRules: Array.isArray(raw.governanceRules) ? raw.governanceRules : base.governanceRules,
+    screens: Array.isArray(raw.screens) ? raw.screens : base.screens,
+    suggestions: Array.isArray(raw.suggestions) ? raw.suggestions : base.suggestions,
+    attachments: Array.isArray(raw.attachments) ? raw.attachments : [],
     nonFunctionalRequirements: Array.isArray(raw.nonFunctionalRequirements)
       ? raw.nonFunctionalRequirements
       : [],

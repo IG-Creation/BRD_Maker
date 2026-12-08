@@ -3,9 +3,17 @@ import {
   BrdDocument,
   BrdTemplate,
   NonFunctionalRequirement,
+  PersonaRole,
   SectionId
 } from '../types/brd';
+import {
+  detectActivePersonas,
+  synthesizeGovernanceRules,
+  synthesizeMissedSuggestions,
+  synthesizePlainLanguageScenarios
+} from '../utils/agenticEngine';
 import { createId, futureIsoDate, todayIsoDate } from '../utils/id';
+import { generateUiScreens } from '../utils/screenGenerator';
 
 export const DEFAULT_SECTION_ORDER: SectionId[] = [
   'metadata',
@@ -15,6 +23,11 @@ export const DEFAULT_SECTION_ORDER: SectionId[] = [
   'scope',
   'personasFlows',
   'functionalRequirements',
+  'scenarios',
+  'governance',
+  'screens',
+  'suggestions',
+  'attachments',
   'nonFunctionalRequirements',
   'assumptionsDependencies',
   'risks',
@@ -24,80 +37,122 @@ export const DEFAULT_SECTION_ORDER: SectionId[] = [
 
 export const SECTION_META: Record<
   SectionId,
-  { label: string; shortLabel: string; description: string; requiredForExpress?: boolean }
+  { label: string; shortLabel: string; emoji: string; description: string; requiredForExpress?: boolean }
 > = {
   metadata: {
-    label: '1. Document Control & Metadata',
+    label: '1. Document Control & Metadata 📋',
     shortLabel: 'Metadata',
+    emoji: '📋',
     description: 'Title, version, status, owner, launch date, and classification tags.',
     requiredForExpress: true
   },
   executiveSummary: {
-    label: '2. Executive Summary',
+    label: '2. Executive Summary 🎯',
     shortLabel: 'Exec Summary',
-    description: 'Problem statement, proposed solution, business impact, and urgency.',
+    emoji: '🎯',
+    description: 'Simple plain-language problem, solution, value, and urgency.',
     requiredForExpress: true
   },
   objectives: {
-    label: '3. Business Objectives & KPIs',
+    label: '3. Business Objectives & KPIs 📈',
     shortLabel: 'Objectives & KPIs',
+    emoji: '📈',
     description: 'Measurable business outcomes with baseline, target, and timeframe.',
     requiredForExpress: true
   },
   stakeholders: {
-    label: '4. Stakeholders & RACI Matrix',
+    label: '4. Stakeholders & RACI Matrix 👥',
     shortLabel: 'Stakeholders',
+    emoji: '👥',
     description: 'Cross-functional leads, RACI ownership, and sign-off status.',
     requiredForExpress: true
   },
   scope: {
-    label: '5. Scope Boundaries (In vs. Out)',
+    label: '5. Scope Boundaries (In vs. Out) 🧭',
     shortLabel: 'Scope',
+    emoji: '🧭',
     description: 'Explicit In-Scope deliverables and Out-of-Scope exclusions to prevent creep.',
     requiredForExpress: true
   },
   personasFlows: {
-    label: '6. User Personas & Core Flows',
+    label: '6. User Personas & Core Flows 🚶',
     shortLabel: 'Personas & Flows',
+    emoji: '🚶',
     description: 'Target users, key pain points, and primary end-to-end journeys.'
   },
   functionalRequirements: {
-    label: '7. Functional Requirements',
+    label: '7. Functional Requirements ⚙️',
     shortLabel: 'Functional Reqs',
+    emoji: '⚙️',
     description: 'Prioritized capabilities (MoSCoW) with testable Given/When/Then criteria.',
     requiredForExpress: true
   },
+  scenarios: {
+    label: '8. Scenarios & Edge Cases 🔍',
+    shortLabel: 'Scenarios',
+    emoji: '🔍',
+    description: 'Happy paths, validation failures, retries, permissions, and edge cases in plain English.'
+  },
+  governance: {
+    label: '9. Ops, Policy, Credit & Compliance Rules 🏛️',
+    shortLabel: 'Governance Rules',
+    emoji: '🏛️',
+    description: 'Plain-language rules authored by Operations, Policy, Credit, and Compliance Heads.'
+  },
+  screens: {
+    label: '10. High-Tech UI/UX Screen Studio 🖥️',
+    shortLabel: 'UI/UX Screens',
+    emoji: '🖥️',
+    description: 'Interactive functional screens with live validation, states, icons, and business logic.'
+  },
+  suggestions: {
+    label: '11. Missed Scenarios & Improvisations 💡',
+    shortLabel: 'AI Suggestions',
+    emoji: '💡',
+    description: 'Smart gap finder highlighting scenarios you might have missed with 1-click apply.'
+  },
+  attachments: {
+    label: '12. Reference Images & Mockups 🖼️',
+    shortLabel: 'Images',
+    emoji: '🖼️',
+    description: 'Uploaded screenshots, wireframes, and visual notes compressed via Master_Compressor.'
+  },
   nonFunctionalRequirements: {
-    label: '8. Non-Functional Requirements',
+    label: '13. Non-Functional Requirements ⚡',
     shortLabel: 'Non-Functional',
+    emoji: '⚡',
     description: 'Performance, security, availability, accessibility, and compliance SLAs.'
   },
   assumptionsDependencies: {
-    label: '9. Assumptions, Constraints & Dependencies',
+    label: '14. Assumptions, Constraints & Dependencies 🔗',
     shortLabel: 'Dependencies',
+    emoji: '🔗',
     description: 'External blockers, technical constraints, and working assumptions.'
   },
   risks: {
-    label: '10. Risks & Mitigation Plan',
+    label: '15. Risks & Mitigation Plan ⚠️',
     shortLabel: 'Risks',
+    emoji: '⚠️',
     description: 'Delivery/business risks scored by likelihood & impact with owners.',
     requiredForExpress: true
   },
   timeline: {
-    label: '11. Implementation Timeline & Milestones',
+    label: '16. Implementation Timeline & Milestones 📅',
     shortLabel: 'Timeline',
+    emoji: '📅',
     description: 'Phased rollout deliverables, target dates, and milestone status.',
     requiredForExpress: true
   },
   approvals: {
-    label: '12. Sign-Off & Revision History',
+    label: '17. Sign-Off & Revision History ✍️',
     shortLabel: 'Approvals',
+    emoji: '✍️',
     description: 'Formal approval tracking and version change log.'
   }
 };
 
 export function enabledSectionsForDepth(depth: BrdDepth): Record<SectionId, boolean> {
-  if (depth === 'express') {
+  if (depth === 'one-pager' || depth === 'express') {
     return {
       metadata: true,
       executiveSummary: true,
@@ -106,10 +161,36 @@ export function enabledSectionsForDepth(depth: BrdDepth): Record<SectionId, bool
       scope: true,
       personasFlows: false,
       functionalRequirements: true,
+      scenarios: false,
+      governance: false,
+      screens: true,
+      suggestions: false,
+      attachments: false,
       nonFunctionalRequirements: false,
       assumptionsDependencies: false,
       risks: true,
       timeline: true,
+      approvals: false
+    };
+  }
+  if (depth === 'main-only') {
+    return {
+      metadata: true,
+      executiveSummary: true,
+      objectives: false,
+      stakeholders: false,
+      scope: true,
+      personasFlows: false,
+      functionalRequirements: true,
+      scenarios: true,
+      governance: true,
+      screens: true,
+      suggestions: true,
+      attachments: true,
+      nonFunctionalRequirements: false,
+      assumptionsDependencies: false,
+      risks: false,
+      timeline: false,
       approvals: false
     };
   }
@@ -121,6 +202,11 @@ export function enabledSectionsForDepth(depth: BrdDepth): Record<SectionId, bool
     scope: true,
     personasFlows: true,
     functionalRequirements: true,
+    scenarios: true,
+    governance: true,
+    screens: true,
+    suggestions: true,
+    attachments: true,
     nonFunctionalRequirements: true,
     assumptionsDependencies: true,
     risks: true,
@@ -176,11 +262,37 @@ function baseDocument(
     owner?: string;
     targetLaunchDate?: string;
     depth?: BrdDepth;
+    activePersonas?: PersonaRole[];
   }
 ): BrdDocument {
   const now = new Date().toISOString();
   const today = todayIsoDate();
-  const depth = overrides.depth ?? 'standard';
+  const depth = overrides.depth ?? 'full';
+  const title =
+    overrides.title || overrides.metadata?.title || 'Untitled Business Requirements Document';
+  const execSummary = overrides.executiveSummary || {
+    problemStatement: '',
+    proposedSolution: '',
+    businessValue: '',
+    urgencyDriver: ''
+  };
+  const frs = overrides.functionalRequirements || [];
+  const contextText = `${title} ${execSummary.problemStatement} ${execSummary.proposedSolution}`;
+  const activePersonas =
+    overrides.activePersonas || detectActivePersonas(contextText, templateId);
+  const scenarios =
+    overrides.scenarios ||
+    synthesizePlainLanguageScenarios(title, contextText, frs, activePersonas);
+  const governanceRules =
+    overrides.governanceRules ||
+    synthesizeGovernanceRules(title, contextText, activePersonas);
+  const suggestions =
+    overrides.suggestions ||
+    synthesizeMissedSuggestions(title, contextText, frs, activePersonas);
+  const attachments = overrides.attachments || [];
+  const screens =
+    overrides.screens ||
+    generateUiScreens(title, contextText, frs, governanceRules, activePersonas, attachments);
 
   return {
     id: createId('brd'),
@@ -188,11 +300,12 @@ function baseDocument(
     updatedAt: now,
     templateId,
     depth,
+    activePersonas,
     sectionOrder: [...DEFAULT_SECTION_ORDER],
     enabledSections: enabledSectionsForDepth(depth),
     metadata: {
       docCode: `BRD-${new Date().getFullYear()}-${String(Math.floor(100 + Math.random() * 899))}`,
-      title: overrides.title || overrides.metadata?.title || 'Untitled Business Requirements Document',
+      title,
       projectName: overrides.projectName || overrides.metadata?.projectName || 'Core Product Initiative',
       version: overrides.metadata?.version || '1.0',
       status: overrides.metadata?.status || 'Draft',
@@ -200,20 +313,20 @@ function baseDocument(
       department: overrides.metadata?.department || 'Product Management',
       targetLaunchDate: overrides.targetLaunchDate || overrides.metadata?.targetLaunchDate || futureIsoDate(30),
       lastUpdated: today,
-      tags: overrides.metadata?.tags || ['PRD/BRD', 'Q2 Priority']
+      tags: overrides.metadata?.tags || ['PRD/BRD', 'Agentic Studio']
     },
-    executiveSummary: overrides.executiveSummary || {
-      problemStatement: '',
-      proposedSolution: '',
-      businessValue: '',
-      urgencyDriver: ''
-    },
+    executiveSummary: execSummary,
     objectives: overrides.objectives || [],
     stakeholders: overrides.stakeholders || [],
     inScope: overrides.inScope || [],
     outOfScope: overrides.outOfScope || [],
     personasFlows: overrides.personasFlows || [],
-    functionalRequirements: overrides.functionalRequirements || [],
+    functionalRequirements: frs,
+    scenarios,
+    governanceRules,
+    screens,
+    suggestions,
+    attachments,
     nonFunctionalRequirements: overrides.nonFunctionalRequirements || [],
     assumptionsDependencies: overrides.assumptionsDependencies || [],
     risks: overrides.risks || [],
@@ -1346,6 +1459,165 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
             deliverable: 'Spreadsheet deprecation and live usage',
             targetDate: opts?.targetLaunchDate || futureIsoDate(14),
             owner: 'Operations',
+            status: 'Not Started'
+          }
+        ],
+        approvals: []
+      })
+  },
+  {
+    id: 'credit-lending',
+    name: 'Credit, Policy & Compliance Workflow',
+    category: 'Fintech / Lending',
+    tagline: 'Credit underwriting, limit caps, KYC/AML, maker-checker policy exceptions, and ops SLAs.',
+    estimatedMinutes: 3,
+    build: (opts) =>
+      baseDocument('credit-lending', {
+        ...opts,
+        activePersonas: opts?.activePersonas || ['product', 'uiux', 'ops', 'policy', 'credit', 'compliance'],
+        metadata: {
+          docCode: 'BRD-2026-701',
+          title: opts?.title || 'Instant Credit Line Underwriting & Policy Exception Desk',
+          projectName: opts?.projectName || 'Credit Decisioning Studio',
+          version: '1.0',
+          status: 'Urgent',
+          owner: opts?.owner || 'Credit & Product Lead',
+          department: 'Credit, Risk & Policy',
+          targetLaunchDate: opts?.targetLaunchDate || futureIsoDate(21),
+          lastUpdated: todayIsoDate(),
+          tags: ['Credit Head', 'Policy Head', 'Compliance', 'KYC']
+        },
+        executiveSummary: {
+          problemStatement:
+            'Credit officers review every small and mid-sized credit limit request manually across spreadsheets and PDF bank statements, delaying customer approvals by 3–5 days.',
+          proposedSolution:
+            'Launch an automated credit pre-check screen with instant KYC/bureau verification, clear policy limit tiers, and a Maker-Checker Exception Desk for borderline cases.',
+          businessValue:
+            'Cuts Tier-1 credit turnaround from 4 days to under 10 minutes while preventing policy breaches, duplicate PAN applications, and unauthorized limit overrides.',
+          urgencyDriver: 'Urgent Q3 lending expansion with strict regulatory audit readiness.'
+        },
+        objectives: [
+          {
+            id: createId('obj'),
+            objective: 'Speed up clean Tier-1 credit approvals',
+            kpiMetric: 'Median decision time for clean applications',
+            baseline: '96 hours',
+            target: '< 10 minutes',
+            timeframe: '30 days post-launch'
+          }
+        ],
+        stakeholders: [
+          {
+            id: createId('stk'),
+            name: opts?.owner || 'Credit & Product Lead',
+            role: 'Product & Credit Owner',
+            department: 'Credit',
+            raci: 'Accountable',
+            signOffStatus: 'Approved'
+          },
+          {
+            id: createId('stk'),
+            name: 'Head of Compliance & KYC',
+            role: 'Compliance Reviewer',
+            department: 'Compliance',
+            raci: 'Consulted',
+            signOffStatus: 'Pending'
+          }
+        ],
+        inScope: [
+          {
+            id: createId('in'),
+            item: 'Automated Tier-1 eligibility & exposure cap check up to $50,000',
+            rationale: 'Handles 70% of clean cases immediately without manual ops touch',
+            phase: 'Phase 1'
+          },
+          {
+            id: createId('in'),
+            item: 'Maker-Checker Credit Exception Console with mandatory rejection reasons',
+            rationale: 'Protects credit quality and satisfies Policy & Audit rules',
+            phase: 'Phase 1'
+          }
+        ],
+        outOfScope: [
+          {
+            id: createId('out'),
+            item: 'Custom collateral legal lien registration across international jurisdictions',
+            rationale: 'Deferred to Phase 2 corporate lending release',
+            phase: 'Phase 2'
+          }
+        ],
+        personasFlows: [
+          {
+            id: createId('per'),
+            personaName: 'Credit Underwriter (Rohan)',
+            roleDescription: 'Reviews flagged high-limit or borderline bureau applications.',
+            painPoints: 'Must switch across 4 tabs to verify KYC, exposure, and prior rejections.',
+            primaryFlow: '1. Open Flagged Queue -> 2. Inspect KYC & Bureau Badges -> 3. Approve or Reject with clear reason.'
+          }
+        ],
+        functionalRequirements: [
+          {
+            id: createId('fr'),
+            code: 'FR-001',
+            module: 'Credit Rules',
+            title: 'Auto-check eligibility, exposure cap & 30-day cooling-off',
+            description:
+              'Before submitting an application, check if applicant was rejected in last 30 days or exceeds aggregate exposure limit.',
+            priority: 'Must Have',
+            acceptanceCriteria:
+              'Given an applicant rejected within 30 days or exceeding cap, when submitted, then system blocks auto-approval and routes clearly to Credit Exception Queue.',
+            status: 'Approved'
+          },
+          {
+            id: createId('fr'),
+            code: 'FR-002',
+            module: 'Maker-Checker',
+            title: 'Enforce dual control and mandatory reason on rejection',
+            description:
+              'Creator of a limit override cannot approve their own request; rejecting any application requires a plain-English reason.',
+            priority: 'Must Have',
+            acceptanceCriteria:
+              'Given an underwriter reviewing their own created case, when attempting to approve, then Approve is blocked; rejecting without comment shows validation prompt.',
+            status: 'Proposed'
+          }
+        ],
+        nonFunctionalRequirements: [
+          {
+            id: createId('nfr'),
+            code: 'NFR-001',
+            category: 'Compliance',
+            requirement: 'Mask sensitive tax/bank numbers on screen and retain immutable audit trail.',
+            targetMetric: '100% PII masked + 7-year audit retention',
+            priority: 'Must Have'
+          }
+        ],
+        assumptionsDependencies: [],
+        risks: [
+          {
+            id: createId('rsk'),
+            code: 'RSK-001',
+            description: 'External credit bureau API slows down or times out during peak hours.',
+            likelihood: 'Medium',
+            impact: 'High',
+            mitigation: 'Gracefully queue application as "Pending Bureau Retry" without losing customer data.',
+            owner: 'Ops & Engineering'
+          }
+        ],
+        timeline: [
+          {
+            id: createId('ms'),
+            phase: 'Phase 1: Credit Policy & Screen Sign-Off',
+            deliverable: 'Credit Head, Policy Head & Compliance sign-off',
+            targetDate: futureIsoDate(7),
+            owner: 'Credit & Product Lead',
+            status: 'In Progress'
+          },
+          {
+            id: createId('ms'),
+            phase: 'Phase 2: Pilot Launch',
+            deliverable: 'Live rollout for Tier-1 limits with audit log verified',
+            targetDate: opts?.targetLaunchDate || futureIsoDate(21),
+            owner: 'Operations & Credit',
             status: 'Not Started'
           }
         ],

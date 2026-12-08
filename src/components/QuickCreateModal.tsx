@@ -1,13 +1,23 @@
-import { useState } from 'react';
-import { Loader2, Sparkles, X, Zap } from 'lucide-react';
+import { ChangeEvent, useState } from 'react';
+import { ImagePlus, Loader2, Sparkles, Trash2, X, Zap } from 'lucide-react';
 import { BRD_TEMPLATES } from '../data/templates';
-import { AiSettings, BrdDepth, BrdDocument } from '../types/brd';
+import {
+  AiSettings,
+  BrdDepth,
+  BrdDocument,
+  PersonaRole,
+  RequirementAttachment,
+  SupabaseConfig
+} from '../types/brd';
+import { ALL_PERSONAS, PERSONA_META } from '../utils/agenticEngine';
 import { aiGenerateBrd } from '../utils/aiAssistant';
+import { processAndUploadAttachment } from '../utils/supabaseSync';
 import { generateUrgentBrd } from '../utils/urgentGenerator';
 
 interface QuickCreateModalProps {
   isOpen: boolean;
   aiSettings: AiSettings;
+  supabaseConfig: SupabaseConfig;
   onClose: () => void;
   onCreate: (doc: BrdDocument) => void;
   onOpenAiSettings: () => void;
@@ -25,9 +35,15 @@ Problem: Support team currently processes 400+ manual refund tickets per week in
 - KPI: Reduce refund support ticket volume by 55% within 45 days.
 - Risk: Fraudulent repeat refund abuse on high-value SKUs.`;
 
+const SAMPLE_CREDIT_BRIEF = `Instant Credit Line Approval & Policy Exception Desk for B2B merchants.
+- Check KYC, credit bureau score, and exposure cap ($50k auto-approve limit).
+- Route borderline or high-value requests to Maker-Checker Credit & Policy Head screen.
+- Block self-approval and enforce 30-day cooling-off after rejection.`;
+
 export function QuickCreateModal({
   isOpen,
   aiSettings,
+  supabaseConfig,
   onClose,
   onCreate,
   onOpenAiSettings,
@@ -36,13 +52,52 @@ export function QuickCreateModal({
   const [tab, setTab] = useState<'brief' | 'templates'>('brief');
   const [notes, setNotes] = useState('');
   const [templateId, setTemplateId] = useState('auto');
-  const [depth, setDepth] = useState<BrdDepth>('standard');
+  const [depth, setDepth] = useState<BrdDepth>('full');
   const [title, setTitle] = useState('');
   const [owner, setOwner] = useState('');
   const [targetLaunchDate, setTargetLaunchDate] = useState('');
+  const [selectedPersonas, setSelectedPersonas] = useState<PersonaRole[]>([
+    'product',
+    'uiux',
+    'ops',
+    'policy',
+    'credit',
+    'compliance'
+  ]);
+  const [attachments, setAttachments] = useState<RequirementAttachment[]>([]);
   const [loadingAi, setLoadingAi] = useState(false);
 
   if (!isOpen) return null;
+
+  const togglePersona = (role: PersonaRole) => {
+    setSelectedPersonas((prev) =>
+      prev.includes(role)
+        ? prev.length > 1
+          ? prev.filter((r) => r !== role)
+          : prev
+        : [...prev, role]
+    );
+  };
+
+  const handleImageUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    for (const file of files) {
+      try {
+        const { attachment, uploadedToSupabase } = await processAndUploadAttachment(
+          file,
+          supabaseConfig
+        );
+        setAttachments((prev) => [...prev, attachment]);
+        onNotify(
+          'success',
+          `Attached "${file.name}" (${attachment.savingsPct}% compressed)${uploadedToSupabase ? ' + synced to Supabase' : ''}.`
+        );
+      } catch {
+        onNotify('error', `Could not process "${file.name}".`);
+      }
+    }
+    e.target.value = '';
+  };
 
   const handleInstantGenerate = () => {
     const doc = generateUrgentBrd({
@@ -51,28 +106,39 @@ export function QuickCreateModal({
       depth,
       title,
       owner,
-      targetLaunchDate
+      targetLaunchDate,
+      activePersonas: selectedPersonas,
+      attachments
     });
     onCreate(doc);
-    onNotify('success', `Created "${doc.metadata.title}" in under 1 second.`);
+    onNotify(
+      'success',
+      `Created "${doc.metadata.title}" with ${doc.screens.length} interactive screens & ${doc.suggestions.length} smart suggestions (0 credits used).`
+    );
     onClose();
   };
 
   const handleAiGenerate = async () => {
-    if (!aiSettings.apiKey.trim()) {
+    if (!aiSettings.apiKey.trim() && aiSettings.provider !== 'ollama') {
       onOpenAiSettings();
       return;
     }
-    if (!notes.trim() && !title.trim()) {
-      onNotify('error', 'Enter a brief or title for AI to draft.');
+    if (!notes.trim() && !title.trim() && attachments.length === 0) {
+      onNotify('error', 'Enter a brief, title, or upload a screenshot for AI to draft.');
       return;
     }
     setLoadingAi(true);
     try {
-      const prompt = [title ? `Title: ${title}` : '', owner ? `Owner: ${owner}` : '', notes]
+      const prompt = [
+        title ? `Title: ${title}` : '',
+        owner ? `Owner: ${owner}` : '',
+        `Mode: ${depth}`,
+        `Active Senior Roles: ${selectedPersonas.map((p) => PERSONA_META[p].label).join(', ')}`,
+        notes
+      ]
         .filter(Boolean)
         .join('\n');
-      const doc = await aiGenerateBrd(prompt, aiSettings);
+      const doc = await aiGenerateBrd(prompt, aiSettings, attachments);
       if (targetLaunchDate) doc.metadata.targetLaunchDate = targetLaunchDate;
       onCreate(doc);
       onNotify('success', `AI drafted "${doc.metadata.title}".`);
@@ -89,9 +155,9 @@ export function QuickCreateModal({
       <div className="modal modal-lg">
         <div className="modal-header">
           <div>
-            <h3 id="quick-create-title">60-Second Urgent BRD Generator</h3>
+            <h3 id="quick-create-title">Agentic 60-Second BRD &amp; UI/UX Studio</h3>
             <p className="muted-text">
-              Paste raw meeting notes, Slack threads, or pick a ready domain blueprint.
+              Unlimited creation — acts as Senior Product Head, UI/UX Designer, Ops, Policy, Credit &amp; Compliance Heads in plain English.
             </p>
           </div>
           <button type="button" className="icon-btn" aria-label="Close modal" onClick={onClose}>
@@ -106,14 +172,14 @@ export function QuickCreateModal({
             onClick={() => setTab('brief')}
           >
             <Zap size={14} />
-            <span>From Urgent Brief / Notes</span>
+            <span>From Brief, Notes or Image</span>
           </button>
           <button
             type="button"
             className={`tab-btn ${tab === 'templates' ? 'active' : ''}`}
             onClick={() => setTab('templates')}
           >
-            <span>Browse Domain Blueprints ({BRD_TEMPLATES.length})</span>
+            <span>Domain Blueprints ({BRD_TEMPLATES.length})</span>
           </button>
         </div>
 
@@ -124,7 +190,7 @@ export function QuickCreateModal({
                 <span>BRD Title (optional — auto-detected)</span>
                 <input
                   type="text"
-                  placeholder="e.g., Instant Partner Webhook Sync"
+                  placeholder="e.g., Instant Credit Limit Portal"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                 />
@@ -150,41 +216,99 @@ export function QuickCreateModal({
                 </select>
               </label>
               <label className="field">
-                <span>Detail Depth</span>
+                <span>BRD Format Mode</span>
                 <select value={depth} onChange={(e) => setDepth(e.target.value as BrdDepth)}>
-                  <option value="express">Express 1-Pager (Urgent Executive)</option>
-                  <option value="standard">Standard Executive BRD (All 12 Sections)</option>
-                  <option value="enterprise">Enterprise Comprehensive</option>
+                  <option value="one-pager">📄 One-Pager BRD (Crisp Executive Summary)</option>
+                  <option value="main-only">⚡ Main Content Only (No Objectives/Fluff — Pure Logic &amp; Screens)</option>
+                  <option value="full">📚 Full Enterprise BRD (All 17 Sections)</option>
                 </select>
               </label>
-              <label className="field">
-                <span>Target Launch Date (optional)</span>
+            </div>
+
+            <div className="persona-bar mt-sm">
+              <span className="muted-text">Advisory Hats (AI thinks as every selected role):</span>
+              <div className="persona-chips">
+                {ALL_PERSONAS.map((role) => {
+                  const meta = PERSONA_META[role];
+                  const active = selectedPersonas.includes(role);
+                  return (
+                    <button
+                      key={role}
+                      type="button"
+                      className={`filter-chip ${active ? 'active' : ''}`}
+                      onClick={() => togglePersona(role)}
+                    >
+                      {meta.emoji} {meta.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="field mt-sm">
+              <div className="field-header-inline">
+                <span>Share Requirement (Short sentence, bullets, or notes)</span>
+                <div className="toolbar-left">
+                  <button
+                    type="button"
+                    className="link-btn"
+                    onClick={() => setNotes(SAMPLE_CREDIT_BRIEF)}
+                  >
+                    Load Credit/Policy Brief
+                  </button>
+                  <button
+                    type="button"
+                    className="link-btn"
+                    onClick={() => setNotes(SAMPLE_NOTES)}
+                  >
+                    Load Sample Urgent Notes
+                  </button>
+                </div>
+              </div>
+              <textarea
+                rows={5}
+                placeholder="Type even 1 short sentence — Studio expands every scenario, plain-English rule, missed edge case, and functional UI/UX screens..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </div>
+
+            <div className="upload-strip mt-sm">
+              <label className="btn btn-secondary btn-sm upload-btn">
+                <ImagePlus size={14} />
+                <span>Upload Mockup / Screenshot (Compressed via Master_Compressor)</span>
+                <input type="file" accept="image/*" multiple hidden onChange={handleImageUpload} />
+              </label>
+              <label className="field inline-date">
                 <input
                   type="date"
+                  aria-label="Target Launch Date"
                   value={targetLaunchDate}
                   onChange={(e) => setTargetLaunchDate(e.target.value)}
                 />
               </label>
             </div>
 
-            <div className="field mt-sm">
-              <div className="field-header-inline">
-                <span>Raw Notes / Slack Thread / Requirements Dump</span>
-                <button
-                  type="button"
-                  className="link-btn"
-                  onClick={() => setNotes(SAMPLE_NOTES)}
-                >
-                  Load Sample Urgent Notes
-                </button>
+            {attachments.length > 0 && (
+              <div className="thumb-row mt-xs">
+                {attachments.map((att) => (
+                  <div key={att.id} className="mini-thumb">
+                    <img src={att.dataUrl} alt={att.name} />
+                    <span>{att.name} ({att.savingsPct}% saved)</span>
+                    <button
+                      type="button"
+                      className="icon-btn danger"
+                      aria-label={`Remove ${att.name}`}
+                      onClick={() =>
+                        setAttachments((prev) => prev.filter((a) => a.id !== att.id))
+                      }
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  </div>
+                ))}
               </div>
-              <textarea
-                rows={7}
-                placeholder="Paste bullets, problems, KPIs, risks, out-of-scope notes, or even a 2-sentence urgent idea..."
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-              />
-            </div>
+            )}
 
             <div className="modal-footer">
               <button type="button" className="btn btn-secondary" onClick={onClose}>
@@ -197,7 +321,11 @@ export function QuickCreateModal({
                 onClick={handleAiGenerate}
               >
                 {loadingAi ? <Loader2 size={14} className="spin" /> : <Sparkles size={14} />}
-                <span>{aiSettings.apiKey ? 'Draft with AI' : 'Configure AI Key'}</span>
+                <span>
+                  {aiSettings.apiKey || aiSettings.provider === 'ollama'
+                    ? 'Draft with External AI'
+                    : 'Configure Optional AI Key'}
+                </span>
               </button>
               <button
                 type="button"
@@ -224,7 +352,7 @@ export function QuickCreateModal({
                     type="button"
                     className="btn btn-primary btn-sm"
                     onClick={() => {
-                      const doc = tpl.build({ depth });
+                      const doc = tpl.build({ depth, activePersonas: selectedPersonas });
                       onCreate(doc);
                       onNotify('success', `Started from "${tpl.name}".`);
                       onClose();
