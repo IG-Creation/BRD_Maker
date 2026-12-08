@@ -217,11 +217,14 @@ export function generateUrgentBrd(input: UrgentBriefInput): BrdDocument {
       continue;
     }
 
-    if (/(kpi|metric|increase|reduce|save|improve|target|conversion|adoption|revenue|%|\b\d+\s*(hours|hrs|mins|days|ms|sec))/.test(lower)) {
+    if (
+      /^(kpi|metric|objective|target)\s*:/i.test(line) ||
+      /(kpi|metric|increase|reduce|save|improve|conversion|adoption|revenue|%)/.test(lower)
+    ) {
       const pctMatch = line.match(/(\d+(?:\.\d+)?%|\$[\d,.]+[kKmM]?|<\s*\d+\s*(?:ms|s|sec|mins|hours|days))/i);
       extractedKpis.push({
         id: createId('obj'),
-        objective: line,
+        objective: line.replace(/^(kpi|metric|objective|target)\s*[:-]?\s*/i, '').trim(),
         kpiMetric: 'Measured product / business outcome',
         baseline: 'Current pre-launch baseline',
         target: pctMatch ? pctMatch[0] : 'Measurable improvement verified post-launch',

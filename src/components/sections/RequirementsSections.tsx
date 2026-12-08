@@ -122,16 +122,14 @@ export function FunctionalRequirementsEditor({ doc, filterQuery, onChange, onNot
             type="button"
             className="btn btn-secondary btn-sm"
             onClick={() => {
-              let count = 0;
-              onChange((prev) => {
-                const res = fillMissingAcceptanceCriteria(prev);
-                count = res.updatedCount;
-                return res.doc;
-              });
+              const res = fillMissingAcceptanceCriteria(doc);
+              if (res.updatedCount > 0) {
+                onChange(() => res.doc);
+              }
               onNotify(
-                count > 0 ? 'success' : 'info',
-                count > 0
-                  ? `Generated Given/When/Then criteria for ${count} requirement(s).`
+                res.updatedCount > 0 ? 'success' : 'info',
+                res.updatedCount > 0
+                  ? `Generated Given/When/Then criteria for ${res.updatedCount} requirement(s).`
                   : 'All requirements already have Acceptance Criteria.'
               );
             }}
@@ -373,16 +371,14 @@ export function NonFunctionalRequirementsEditor({
             type="button"
             className="btn btn-secondary btn-sm"
             onClick={() => {
-              let added = 0;
-              onChange((prev) => {
-                const res = injectStandardNfrs(prev);
-                added = res.addedCount;
-                return res.doc;
-              });
+              const res = injectStandardNfrs(doc);
+              if (res.addedCount > 0) {
+                onChange(() => res.doc);
+              }
               onNotify(
-                added > 0 ? 'success' : 'info',
-                added > 0
-                  ? `Added ${added} standard enterprise NFR(s).`
+                res.addedCount > 0 ? 'success' : 'info',
+                res.addedCount > 0
+                  ? `Added ${res.addedCount} standard enterprise NFR(s).`
                   : 'All standard NFR categories already exist.'
               );
             }}

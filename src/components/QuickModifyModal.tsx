@@ -58,14 +58,10 @@ export function QuickModifyModal({
 
   const handleReplaceAll = () => {
     if (!findText) return;
-    let count = 0;
-    onApply((prev) => {
-      const res = replaceAllInBrd(prev, findText, replaceText, { matchCase, wholeWord });
-      count = res.replacements;
-      return res.doc;
-    });
-    if (count > 0) {
-      onNotify('success', `Replaced ${count} occurrence(s) across the entire BRD.`);
+    const res = replaceAllInBrd(doc, findText, replaceText, { matchCase, wholeWord });
+    if (res.replacements > 0) {
+      onApply(() => res.doc);
+      onNotify('success', `Replaced ${res.replacements} occurrence(s) across the entire BRD.`);
     } else {
       onNotify('info', 'No matching text found.');
     }
@@ -173,16 +169,14 @@ export function QuickModifyModal({
                 type="button"
                 className="action-tile"
                 onClick={() => {
-                  let count = 0;
-                  onApply((prev) => {
-                    const res = fillMissingAcceptanceCriteria(prev);
-                    count = res.updatedCount;
-                    return res.doc;
-                  });
+                  const res = fillMissingAcceptanceCriteria(doc);
+                  if (res.updatedCount > 0) {
+                    onApply(() => res.doc);
+                  }
                   onNotify(
-                    count > 0 ? 'success' : 'info',
-                    count > 0
-                      ? `Added Acceptance Criteria to ${count} requirement(s).`
+                    res.updatedCount > 0 ? 'success' : 'info',
+                    res.updatedCount > 0
+                      ? `Added Acceptance Criteria to ${res.updatedCount} requirement(s).`
                       : 'All requirements already have Acceptance Criteria.'
                   );
                 }}
@@ -213,15 +207,15 @@ export function QuickModifyModal({
                 type="button"
                 className="action-tile"
                 onClick={() => {
-                  let added = 0;
-                  onApply((prev) => {
-                    const res = injectStandardNfrs(prev);
-                    added = res.addedCount;
-                    return res.doc;
-                  });
+                  const res = injectStandardNfrs(doc);
+                  if (res.addedCount > 0) {
+                    onApply(() => res.doc);
+                  }
                   onNotify(
-                    added > 0 ? 'success' : 'info',
-                    added > 0 ? `Added ${added} standard NFRs.` : 'Standard NFRs already present.'
+                    res.addedCount > 0 ? 'success' : 'info',
+                    res.addedCount > 0
+                      ? `Added ${res.addedCount} standard NFRs.`
+                      : 'Standard NFRs already present.'
                   );
                 }}
               >

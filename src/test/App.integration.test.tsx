@@ -65,6 +65,9 @@ describe('BRD Maker End-to-End UI Workflows', () => {
 
     // Auto-fill missing ACs
     await user.click(screen.getByRole('button', { name: /Auto-Fill Missing ACs/i }));
+    expect(
+      screen.getByText(/Generated Given\/When\/Then criteria for 1 requirement\(s\)\./i)
+    ).toBeInTheDocument();
 
     // Global Find & Replace via Quick Modify
     await user.click(screen.getByRole('button', { name: /Quick Modify/i }));
@@ -75,6 +78,7 @@ describe('BRD Maker End-to-End UI Workflows', () => {
     const replaceBtn = within(modifyDialog).getByRole('button', { name: /Replace All/i });
     expect(replaceBtn).toBeEnabled();
     await user.click(replaceBtn);
+    expect(screen.getByText(/Replaced \d+ occurrence\(s\) across the entire BRD\./i)).toBeInTheDocument();
     await user.click(within(modifyDialog).getByRole('button', { name: 'Close modal' }));
 
     const preview = screen.getByLabelText('Live Executive Document Preview');

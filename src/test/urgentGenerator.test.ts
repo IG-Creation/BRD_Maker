@@ -18,6 +18,7 @@ describe('Urgent BRD Generator', () => {
       Urgent deadline: Must ship before Q4 settlement window.
       Problem: Merchants currently wait 5 business days for manual batch transfers.
       - System must validate merchant bank token before transfer.
+      - Users must see eligible orders within 30 days of delivery.
       - Should send webhook and email notification on payout completion.
       - Could support scheduled weekly payout cadence in future.
       - Out of scope: International multi-currency FX conversion (Phase 2).
@@ -38,11 +39,12 @@ describe('Urgent BRD Generator', () => {
     expect(doc.executiveSummary.problemStatement).toContain('5 business days');
     expect(doc.executiveSummary.urgencyDriver).toContain('Q4 settlement');
 
-    expect(doc.functionalRequirements.length).toBeGreaterThanOrEqual(3);
+    expect(doc.functionalRequirements.length).toBeGreaterThanOrEqual(4);
     expect(doc.functionalRequirements[0].priority).toBe('Must Have');
     expect(doc.functionalRequirements[0].acceptanceCriteria).toContain('Given');
-    expect(doc.functionalRequirements[1].priority).toBe('Should Have');
-    expect(doc.functionalRequirements[2].priority).toBe('Could Have');
+    expect(doc.functionalRequirements[1].title).toContain('30 days');
+    expect(doc.functionalRequirements[2].priority).toBe('Should Have');
+    expect(doc.functionalRequirements[3].priority).toBe('Could Have');
 
     expect(doc.outOfScope.some((o) => o.item.includes('International multi-currency'))).toBe(true);
     expect(doc.objectives.some((k) => k.target.includes('85%'))).toBe(true);

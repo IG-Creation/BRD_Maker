@@ -764,6 +764,11 @@ textarea {
   flex-wrap: wrap;
 }
 
+.item-card-badges select {
+  width: auto;
+  font-size: 0.82rem;
+}
+
 .code-input {
   width: 90px !important;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
