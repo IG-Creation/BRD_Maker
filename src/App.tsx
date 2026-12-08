@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { AiSettingsModal } from './components/AiSettingsModal';
+import { ArchitectBar } from './components/ArchitectBar';
 import { DocumentPreview } from './components/DocumentPreview';
 import { HeaderBar } from './components/HeaderBar';
 import { HealthModal } from './components/HealthModal';
@@ -19,6 +20,7 @@ import {
   BrdDepth,
   BrdDocument,
   BrdSnapshot,
+  CompressionReport,
   SectionId,
   SupabaseConfig,
   ViewMode
@@ -30,6 +32,11 @@ import {
 } from './utils/supabaseSync';
 import { evaluateBrdHealth } from './utils/brdHealth';
 import { applyDepthPreset } from './utils/brdModifiers';
+import {
+  deleteCompressedDocFromIdb,
+  loadAllCompressedDocsFromIdb,
+  saveCompressedDocToIdb
+} from './utils/compressedIdb';
 import { exportBrdToDocxBlob } from './utils/docxExport';
 import { sanitizeFilename, triggerBlobDownload, triggerTextDownload } from './utils/download';
 import { cloneBrd, createId, todayIsoDate } from './utils/id';
@@ -77,6 +84,10 @@ export function App() {
   const [snapshotOpen, setSnapshotOpen] = useState(false);
   const [aiSettingsOpen, setAiSettingsOpen] = useState(false);
   const [supabaseOpen, setSupabaseOpen] = useState(false);
+  const [compressionStats, setCompressionStats] = useState<Pick<
+    CompressionReport,
+    'originalBytes' | 'compressedBytes' | 'savingsPct'
+  > | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const initialDoc = useMemo(
@@ -101,7 +112,7 @@ export function App() {
     saveTheme(theme);
   }, [theme]);
 
-  // Keep docs collection synchronized with active document edits
+  // Keep docs collection synchronized + compress via Master_Compressor LLP1 into IndexedDB
   useEffect(() => {
     setDocs((prevDocs) => {
       const exists = prevDocs.some((d) => d.id === doc.id);
@@ -111,7 +122,27 @@ export function App() {
       saveStoredDocuments(updated);
       return updated;
     });
+    void saveCompressedDocToIdb(doc)
+      .then((stats) => setCompressionStats(stats))
+      .catch(() => {});
   }, [doc]);
+
+  // Hydrate any extra LLP1 compressed docs stored in IndexedDB on initial mount
+  useEffect(() => {
+    void loadAllCompressedDocsFromIdb().then((idbDocs) => {
+      if (idbDocs.length === 0) return;
+      setDocs((prev) => {
+        const map = new Map<string, BrdDocument>();
+        for (const d of prev) map.set(d.id, d);
+        for (const d of idbDocs) {
+          if (!map.has(d.id)) map.set(d.id, d);
+        }
+        const merged = Array.from(map.values());
+        saveStoredDocuments(merged);
+        return merged;
+      });
+    });
+  }, []);
 
   useEffect(() => {
     saveActiveDocId(activeDocId);
@@ -165,7 +196,7 @@ export function App() {
     setMobileSidebarOpen(false);
   };
 
-  const handleCreateDoc = (newDoc: BrdDocument) => {
+  const handleCreateDoc = (newDoc: BrdDocument, targetView?: ViewMode) => {
     setDocs((prev) => {
       const next = [newDoc, ...prev];
       saveStoredDocuments(next);
@@ -173,7 +204,8 @@ export function App() {
     });
     setActiveDocId(newDoc.id);
     resetHistory(cloneBrd(newDoc));
-    setActiveSection('executiveSummary');
+    setActiveSection(newDoc.depth === 'main-only' ? 'functionalRequirements' : 'executiveSummary');
+    if (targetView) setViewMode(targetView);
     setMobileSidebarOpen(false);
   };
 
@@ -199,6 +231,7 @@ export function App() {
     const remaining = docs.filter((d) => d.id !== id);
     setDocs(remaining);
     saveStoredDocuments(remaining);
+    void deleteCompressedDocFromIdb(id);
     setSnapshots((prev) => prev.filter((s) => s.documentId !== id));
     if (id === doc.id && remaining[0]) {
       setActiveDocId(remaining[0].id);
@@ -378,6 +411,14 @@ export function App() {
         </button>
         <span className="muted-text">{doc.metadata.docCode}</span>
       </div>
+
+      <ArchitectBar
+        supabaseConfig={supabaseConfig}
+        compressionStats={compressionStats}
+        onCreateDoc={handleCreateDoc}
+        onOpenAdvancedModal={() => setQuickCreateOpen(true)}
+        onNotify={notify}
+      />
 
       <main className={`workspace view-${viewMode}`}>
         <div className={`sidebar-wrapper no-print ${mobileSidebarOpen ? 'open' : ''}`}>

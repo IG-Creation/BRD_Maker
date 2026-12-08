@@ -62,6 +62,29 @@ describe('BRD Maker Agentic Studio, 3 Modes, Interactive Screens & Supabase UI',
 
     await user.click(within(studio).getByRole('button', { name: /Approve & Proceed/i }));
     expect(within(studio).getByText('Approved')).toBeInTheDocument();
+
+    // Test Edge-Case State Simulator & React TSX Code view
+    await user.click(within(studio).getByRole('button', { name: /Loading/i }));
+    expect(within(studio).getByLabelText('Loading skeleton state')).toBeInTheDocument();
+    await user.click(within(studio).getByRole('button', { name: /Access Denied/i }));
+    expect(within(studio).getByText(/Role Permission Guard/i)).toBeInTheDocument();
+    await user.click(within(studio).getByRole('button', { name: /Return to Authorized View/i }));
+
+    await user.click(within(studio).getByRole('button', { name: /React \/ HTML/i }));
+    expect(within(studio).getByDisplayValue(/export function/i)).toBeInTheDocument();
+  });
+
+  it('uses AI Architect Bar to design screens from a 1-line prompt directly into Screen Studio', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const bar = screen.getByLabelText('Agentic AI Product & UI/UX Architect');
+    const promptInput = within(bar).getByLabelText(/Describe product idea or paste screenshot/i);
+    await user.type(promptInput, 'Instant BNPL credit approval with KYC check');
+    await user.click(within(bar).getByRole('button', { name: /Design Screens Only/i }));
+
+    const studio = await screen.findByLabelText('High-Tech UI/UX Screen Studio');
+    expect(within(studio).getByText(/SCR-05:/i)).toBeInTheDocument();
   });
 
   it('opens Supabase + Master_Compressor modal prefilled with user project URL', async () => {

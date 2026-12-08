@@ -1891,3 +1891,327 @@ textarea {
   border-radius: 4px;
   object-fit: cover;
 }
+
+/* AI Architect Command Bar & High-Tech Studio Polish */
+.architect-bar {
+  background: linear-gradient(
+    120deg,
+    rgba(99, 102, 241, 0.11),
+    rgba(20, 184, 166, 0.08) 55%,
+    var(--surface)
+  );
+  border-bottom: 1px solid var(--border);
+  padding: 0.65rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.architect-bar.drag-over {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.architect-collapsed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.28rem 1rem;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border);
+}
+
+.architect-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.architect-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.architect-glow-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 10px #10b981;
+}
+
+.architect-badge-free {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+}
+
+.architect-stat-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--success);
+  background: var(--success-soft);
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+}
+
+.architect-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.architect-input-row input[type='text'] {
+  flex: 1;
+  min-width: 240px;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.thinking-trace {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary);
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+  background: var(--primary-soft);
+}
+
+/* Enhanced Screen Canvas Controls */
+.canvas-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+
+.swatch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.inspiration-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--primary);
+  background: var(--primary-soft);
+}
+
+.inspiration-img {
+  width: 120px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+}
+
+.proto-hightech {
+  border-color: rgba(99, 102, 241, 0.35);
+}
+
+.proto-live-pill {
+  margin-left: auto;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.14);
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+}
+
+.proto-telemetry-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 0.7rem;
+}
+
+.proto-spark-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  padding: 0.55rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.spark-svg {
+  width: 100%;
+  height: 46px;
+}
+
+.proto-row.clickable {
+  cursor: pointer;
+}
+
+.proto-row.clickable:hover {
+  border-color: var(--primary);
+}
+
+.proto-drawer {
+  border: 1px solid var(--primary);
+  background: var(--primary-soft);
+  border-radius: 10px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.simulator-banner {
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.82rem;
+}
+
+.simulator-banner.sim-pass {
+  background: var(--success-soft);
+  border: 1px solid var(--success);
+  color: var(--success);
+}
+
+.simulator-banner.sim-flag {
+  background: var(--warn-soft);
+  border: 1px solid var(--warn);
+  color: var(--warn);
+}
+
+.proto-state-box {
+  padding: 2.2rem 1rem;
+  text-align: center;
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.proto-state-box.error {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.proto-state-box.warn {
+  color: var(--warn);
+  border-color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.state-emoji {
+  font-size: 1.8rem;
+}
+
+.skeleton-bar,
+.skeleton-card,
+.skeleton-row {
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--surface-subtle) 25%, var(--border) 50%, var(--surface-subtle) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+.skeleton-bar {
+  height: 18px;
+}
+
+.skeleton-bar.w-60 {
+  width: 60%;
+}
+
+.skeleton-card {
+  height: 66px;
+}
+
+.skeleton-row {
+  height: 52px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.proto-flow-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+
+.flow-node {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  border-radius: 12px;
+  padding: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.flow-node:hover {
+  border-color: var(--primary);
+  background: var(--surface-hover);
+}
+
+.flow-step {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.code-viewer {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 820px) {
+  .proto-telemetry-grid {
+    grid-template-columns: 1fr;
+  }
+}

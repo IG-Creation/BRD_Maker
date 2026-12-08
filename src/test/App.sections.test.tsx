@@ -44,7 +44,7 @@ describe('BRD Maker All 12 Sections & Edge Scenarios', () => {
     expect(screen.getByText('Persona #3')).toBeInTheDocument();
   });
 
-  it('exercises FR defer, NFR Pack, Dependencies, Risks, Timeline, Approvals, and Outline filter/visibility', async () => {
+  it('exercises FR defer, NFR Pack, Dependencies, and Risks', async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -68,6 +68,11 @@ describe('BRD Maker All 12 Sections & Edge Scenarios', () => {
     await user.click(screen.getByRole('button', { name: /15\. Risks/i }));
     await user.click(screen.getByRole('button', { name: /Add Risk/i }));
     expect(screen.getByDisplayValue('RSK-003')).toBeInTheDocument();
+  });
+
+  it('exercises Timeline, Approvals, View All Sections, and Outline filter/visibility', async () => {
+    const user = userEvent.setup();
+    render(<App />);
 
     // 11. Timeline: Add milestone
     await user.click(screen.getByRole('button', { name: /16\. Implementation Timeline/i }));

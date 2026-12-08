@@ -7,10 +7,12 @@ import {
   BrdDocument,
   PersonaRole,
   RequirementAttachment,
+  ScreenDesignTheme,
   SupabaseConfig
 } from '../types/brd';
 import { ALL_PERSONAS, PERSONA_META } from '../utils/agenticEngine';
 import { aiGenerateBrd } from '../utils/aiAssistant';
+import { analyzeUploadedReferenceImage } from '../utils/imageAnalyzer';
 import { processAndUploadAttachment } from '../utils/supabaseSync';
 import { generateUrgentBrd } from '../utils/urgentGenerator';
 
@@ -65,6 +67,8 @@ export function QuickCreateModal({
     'compliance'
   ]);
   const [attachments, setAttachments] = useState<RequirementAttachment[]>([]);
+  const [analyzedTheme, setAnalyzedTheme] = useState<ScreenDesignTheme | undefined>(undefined);
+  const [includeImgInBrd, setIncludeImgInBrd] = useState(false);
   const [loadingAi, setLoadingAi] = useState(false);
 
   if (!isOpen) return null;
@@ -87,10 +91,13 @@ export function QuickCreateModal({
           file,
           supabaseConfig
         );
+        attachment.purpose = 'screen-inspiration';
+        const theme = await analyzeUploadedReferenceImage(attachment, notes);
+        setAnalyzedTheme(theme);
         setAttachments((prev) => [...prev, attachment]);
         onNotify(
           'success',
-          `Attached "${file.name}" (${attachment.savingsPct}% compressed)${uploadedToSupabase ? ' + synced to Supabase' : ''}.`
+          `Analyzed "${file.name}" (${theme.layoutArchetype}, ${theme.paletteSwatches.slice(0, 2).join(' ')}) & compressed ${attachment.savingsPct}%${uploadedToSupabase ? ' + synced to Supabase' : ''}.`
         );
       } catch {
         onNotify('error', `Could not process "${file.name}".`);
@@ -108,12 +115,14 @@ export function QuickCreateModal({
       owner,
       targetLaunchDate,
       activePersonas: selectedPersonas,
-      attachments
+      attachments,
+      screenTheme: analyzedTheme,
+      includeAttachmentsInBrd: includeImgInBrd
     });
     onCreate(doc);
     onNotify(
       'success',
-      `Created "${doc.metadata.title}" with ${doc.screens.length} interactive screens & ${doc.suggestions.length} smart suggestions (0 credits used).`
+      `Created "${doc.metadata.title}" with ${doc.screens.length} advanced UI/UX screens & ${doc.suggestions.length} smart suggestions.`
     );
     onClose();
   };
@@ -276,8 +285,16 @@ export function QuickCreateModal({
             <div className="upload-strip mt-sm">
               <label className="btn btn-secondary btn-sm upload-btn">
                 <ImagePlus size={14} />
-                <span>Upload Mockup / Screenshot (Compressed via Master_Compressor)</span>
+                <span>Upload Reference Screen Image (Designs Upgraded High-Tech UI)</span>
                 <input type="file" accept="image/*" multiple hidden onChange={handleImageUpload} />
+              </label>
+              <label className="checkbox-inline">
+                <input
+                  type="checkbox"
+                  checked={includeImgInBrd}
+                  onChange={(e) => setIncludeImgInBrd(e.target.checked)}
+                />
+                <span>Also include image inside BRD doc</span>
               </label>
               <label className="field inline-date">
                 <input

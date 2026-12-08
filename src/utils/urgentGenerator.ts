@@ -10,6 +10,7 @@ import {
   RequirementAttachment,
   RiskItem,
   ScopeItem,
+  ScreenDesignTheme,
   Stakeholder
 } from '../types/brd';
 import {
@@ -19,6 +20,7 @@ import {
   synthesizePlainLanguageScenarios
 } from './agenticEngine';
 import { createId, formatCode, futureIsoDate, todayIsoDate } from './id';
+import { defaultScreenTheme } from './imageAnalyzer';
 import { generateUiScreens } from './screenGenerator';
 
 export interface UrgentBriefInput {
@@ -32,6 +34,8 @@ export interface UrgentBriefInput {
   status?: BrdStatus;
   activePersonas?: PersonaRole[];
   attachments?: RequirementAttachment[];
+  screenTheme?: ScreenDesignTheme;
+  includeAttachmentsInBrd?: boolean;
 }
 
 const DOMAIN_KEYWORDS: Array<{ templateId: string; keywords: string[] }> = [
@@ -166,7 +170,13 @@ export function generateUrgentBrd(input: UrgentBriefInput): BrdDocument {
   doc.metadata.lastUpdated = todayIsoDate();
   if (input.attachments && input.attachments.length > 0) {
     doc.attachments = [...input.attachments];
+    if (!input.includeAttachmentsInBrd) {
+      doc.enabledSections.attachments = false;
+    }
   }
+  const resolvedTheme =
+    input.screenTheme || defaultScreenTheme(`${input.title || ''} ${trimmedNotes}`);
+  doc.screenTheme = resolvedTheme;
 
   if (!trimmedNotes) {
     doc.screens = generateUiScreens(
@@ -175,7 +185,8 @@ export function generateUrgentBrd(input: UrgentBriefInput): BrdDocument {
       doc.functionalRequirements,
       doc.governanceRules,
       resolvedPersonas,
-      doc.attachments
+      doc.attachments,
+      resolvedTheme
     );
     return doc;
   }
@@ -378,7 +389,8 @@ export function generateUrgentBrd(input: UrgentBriefInput): BrdDocument {
     doc.functionalRequirements,
     doc.governanceRules,
     resolvedPersonas,
-    doc.attachments
+    doc.attachments,
+    resolvedTheme
   );
 
   doc.revisions = [

@@ -167,7 +167,18 @@ export interface RequirementAttachment {
   sha256: string;
   dataUrl: string;
   storagePath?: string;
+  purpose?: 'screen-inspiration' | 'brd-reference';
   notes: string;
+}
+
+export interface ScreenDesignTheme {
+  primaryHex: string;
+  accentHex: string;
+  surfacePolarity: 'dark' | 'light';
+  layoutArchetype: 'command-hub' | 'split-workbench' | 'wizard-card' | 'mobile-first';
+  inspiredByAttachmentName?: string;
+  detectedZones: string[];
+  paletteSwatches: string[];
 }
 
 export interface UiFieldSpec {
@@ -204,7 +215,7 @@ export interface UiScreenSpec {
   code: string;
   name: string;
   emoji: string;
-  screenType: 'dashboard' | 'form' | 'review' | 'audit';
+  screenType: 'dashboard' | 'form' | 'review' | 'audit' | 'flow';
   purpose: string;
   nonTechWalkthrough: string;
   fields: UiFieldSpec[];
@@ -288,6 +299,7 @@ export interface BrdDocument {
   scenarios: ScenarioCase[];
   governanceRules: PersonaGovernanceRule[];
   screens: UiScreenSpec[];
+  screenTheme?: ScreenDesignTheme;
   suggestions: MissedSuggestion[];
   attachments: RequirementAttachment[];
   nonFunctionalRequirements: NonFunctionalRequirement[];

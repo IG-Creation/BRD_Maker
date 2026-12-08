@@ -4,6 +4,7 @@ import {
   PersonaGovernanceRule,
   PersonaRole,
   RequirementAttachment,
+  ScreenDesignTheme,
   UiFieldSpec,
   UiSampleRecord,
   UiScreenSpec
@@ -16,7 +17,8 @@ export function generateUiScreens(
   frs: FunctionalRequirement[],
   governanceRules: PersonaGovernanceRule[],
   activePersonas: PersonaRole[],
-  attachments: RequirementAttachment[] = []
+  attachments: RequirementAttachment[] = [],
+  screenTheme?: ScreenDesignTheme
 ): UiScreenSpec[] {
   const context = `${title} ${notes}`.toLowerCase();
   const isCredit =
@@ -83,16 +85,16 @@ export function generateUiScreens(
           {
             id: 'ITM-101',
             title: frs[0]?.title || `${title} — Primary Request`,
-            subtitle: `${frs[0]?.module || 'Core'} • Submitted 14 mins ago`,
-            metric: 'SLA: 2h left',
+            subtitle: `${frs[0]?.module || 'Core'} • SLA Healthy`,
+            metric: '2h left',
             status: 'Pending',
             owner: 'Ops Lead'
           },
           {
             id: 'ITM-102',
             title: frs[1]?.title || 'Exception / Policy Override Case',
-            subtitle: 'Needs Maker-Checker Sign-Off',
-            metric: 'High Priority',
+            subtitle: 'Maker-Checker Sign-Off Needed',
+            metric: 'High Risk',
             status: 'Flagged',
             owner: 'Policy Head'
           },
@@ -183,21 +185,25 @@ export function generateUiScreens(
   });
 
   const sharedRules = governanceRules.slice(0, 4).map((g) => `${g.ruleTitle}: ${g.plainLanguageRule}`);
-  if (attachments.length > 0) {
-    sharedRules.push(
-      `🖼️ Visual Reference Attached (${attachments.length} compressed image): Match layout hierarchy and controls from uploaded mockups.`
+  if (screenTheme?.inspiredByAttachmentName) {
+    sharedRules.unshift(
+      `🎨 Visually upgraded from "${screenTheme.inspiredByAttachmentName}" (${screenTheme.layoutArchetype} layout, palette ${screenTheme.paletteSwatches.slice(0, 3).join(', ')}).`
+    );
+  } else if (attachments.length > 0) {
+    sharedRules.unshift(
+      `🎨 Upgraded from uploaded visual reference (${attachments[0].name}) into a high-tech interactive layout.`
     );
   }
 
   const dashboardScreen: UiScreenSpec = {
     id: createId('scr'),
     code: 'SCR-01',
-    name: `${title || 'Operations'} Command Hub`,
+    name: `${title || 'Operations'} Command Center`,
     emoji: '📊',
     screenType: 'dashboard',
-    purpose: 'Gives Operations, Product, and Leadership a single live view of pending requests, SLA flags, and instant actions.',
+    purpose: 'Executive real-time cockpit with SVG trend sparklines, SLA health gauge, live search, slide-over row inspector, and 1-click queue actions.',
     nonTechWalkthrough:
-      '1. Top cards show live counts of Pending, Flagged, and Approved items. 2. Click status pills or search to filter instantly. 3. Click "+ New Request" to test live intake or click any item to inspect & approve.',
+      '1. Inspect live KPI trend & SLA gauge at top. 2. Click status filters or search rows. 3. Click any row to open the slide-over Quick Inspector Drawer or jump to Maker-Checker Review.',
     fields: [
       {
         id: createId('fld'),
@@ -213,35 +219,35 @@ export function generateUiScreens(
         label: 'New Request',
         emoji: '➕',
         variant: 'primary',
-        logicDescription: 'Opens Smart Intake Studio (SCR-02) with blank validated form.'
+        logicDescription: 'Opens Smart Intake & Decision Simulator (SCR-02).'
       },
       {
         id: createId('act'),
-        label: 'Review Flagged',
-        emoji: '⚖️',
+        label: 'Inspect Row',
+        emoji: '🔎',
         variant: 'secondary',
-        logicDescription: 'Filters queue to Policy/Credit exceptions needing senior sign-off.'
+        logicDescription: 'Opens animated slide-over drawer with rule flags and audit history.'
       }
     ],
     businessRules: [
-      '📊 Real-time status counts update immediately on every submission or decision.',
-      '⏰ Items nearing SLA automatically highlight with ⚠️ amber flag.',
+      '📊 Live SVG telemetry updates instantly when records are added, approved, or rejected.',
+      '⏰ Items nearing SLA show amber countdown badges and auto-escalate.',
       ...sharedRules.slice(0, 2)
     ],
-    emptyStateText: '✨ All caught up! No requests match this filter — click "➕ New Request" to create one.',
-    errorStateText: '⚠️ Unable to refresh queue right now. Cached view remains visible; click Retry.',
+    emptyStateText: '✨ Queue is clear! No items match your filter — click "➕ New Request" to create one.',
+    errorStateText: '📡 Connection hiccup: cached view preserved safely. Click Retry to sync latest queue.',
     sampleRecords
   };
 
   const formScreen: UiScreenSpec = {
     id: createId('scr'),
     code: 'SCR-02',
-    name: isCredit ? 'Smart Credit Intake & Pre-Check' : 'Smart Request & Validation Form',
+    name: isCredit ? 'Smart Credit Simulator & Intake' : 'Smart Intake & Rule Simulator',
     emoji: '📝',
     screenType: 'form',
-    purpose: 'Captures clean user input with plain-English validation before entering approval or execution queues.',
+    purpose: 'Interactive intake form with live Risk/Policy decision meter, instant inline field validation, and double-click duplicate guard.',
     nonTechWalkthrough:
-      '1. Fill in fields (try leaving required fields blank or sliding amount > $50,000 to see live policy flagging!). 2. Click Submit — valid requests appear immediately on the Command Hub and Audit Log.',
+      '1. Fill fields or drag the amount slider to watch the Live Policy/Credit Auto-Decision badge react in real time! 2. Test empty submit to see plain-English field validation. 3. Submit cleanly to push live into SCR-01 & SCR-04.',
     fields: formFields,
     actions: [
       {
@@ -249,44 +255,44 @@ export function generateUiScreens(
         label: 'Submit Request',
         emoji: '🚀',
         variant: 'primary',
-        logicDescription: 'Validates all rules, prevents double-click duplicates, auto-flags high risk/amounts, and logs audit event.'
+        logicDescription: 'Validates all fields, locks double-click, flags threshold breaches, and writes audit event.'
       },
       {
         id: createId('act'),
         label: 'Reset Draft',
         emoji: '🔄',
         variant: 'secondary',
-        logicDescription: 'Clears inputs after confirmation.'
+        logicDescription: 'Resets inputs cleanly.'
       }
     ],
     businessRules: [
-      '⚠️ Inline field errors explain exact fix in plain English without clearing typed values.',
-      '🔄 Submit button locks during save to prevent accidental duplicate records.',
+      '⚠️ Inline field errors guide non-tech users without wiping typed text.',
+      '🔄 Unique request idempotency lock prevents duplicate records on double-click.',
       isCredit
         ? '💳 Requests over $50,000 automatically flag as "Flagged — Credit Head Review".'
-        : '📜 Express/Exception requests automatically flag for Maker-Checker review.'
+        : '📜 Urgent or Exception requests auto-route to Maker-Checker Workbench.'
     ],
-    emptyStateText: 'Fill in the fields above and click 🚀 Submit Request to test live logic.',
-    errorStateText: '❌ Please fix the highlighted fields above before submitting.',
+    emptyStateText: 'Fill in fields above and click 🚀 Submit Request to watch live automation.',
+    errorStateText: '❌ Fix highlighted fields above before submitting.',
     sampleRecords
   };
 
   const reviewScreen: UiScreenSpec = {
     id: createId('scr'),
     code: 'SCR-03',
-    name: 'Maker-Checker Review & Decision Console',
+    name: 'Maker-Checker Decision Workbench',
     emoji: '⚖️',
     screenType: 'review',
-    purpose: 'Empowers Policy, Credit, Operations, and Compliance reviewers to verify checks and approve or reject cleanly.',
+    purpose: 'Dual-control approval screen with automated KYC/Policy/Credit verification badges and mandatory plain-English rejection reasons.',
     nonTechWalkthrough:
-      '1. Pick any request from the left list. 2. Review automatic Policy/Credit/Compliance checks. 3. Click Approve OR enter a mandatory reason before clicking Reject.',
+      '1. Pick any case from the top queue pills. 2. Review live compliance & credit guardrails. 3. Try Reject without comment to verify Policy lock, or Approve to update all screens & audit trail.',
     fields: [
       {
         id: createId('fld'),
         name: 'decisionComment',
         label: '💬 Reviewer Decision Note (Required for Rejection)',
         type: 'textarea',
-        placeholder: 'Explain approval conditions or what requester must fix...',
+        placeholder: 'Explain approval conditions or exact reason for rejection...',
         required: false,
         validationRule: 'Mandatory (>= 5 chars) when clicking Reject.'
       }
@@ -297,19 +303,19 @@ export function generateUiScreens(
         label: 'Approve & Proceed',
         emoji: '✅',
         variant: 'success',
-        logicDescription: 'Checks maker != checker rule, updates status to Approved, notifies requester, and writes audit log.'
+        logicDescription: 'Verifies maker != checker, sets Approved, notifies requester, and writes audit log.'
       },
       {
         id: createId('act'),
         label: 'Reject with Reason',
         emoji: '❌',
         variant: 'danger',
-        logicDescription: 'Blocks rejection if comment is empty; transitions to Rejected and alerts requester.'
+        logicDescription: 'Blocks empty rejection reason; sets Rejected and routes back with instructions.'
       }
     ],
     businessRules: [
-      '🔒 Maker-Checker rule: Creator cannot approve their own item.',
-      '❌ Rejecting without a clear comment is blocked automatically.',
+      '🔒 Strict Maker-Checker: creator cannot approve their own item.',
+      '❌ Empty rejection comments are blocked automatically.',
       ...sharedRules.slice(0, 2)
     ],
     emptyStateText: 'Select a pending or flagged item to review.',
@@ -320,37 +326,145 @@ export function generateUiScreens(
   const auditScreen: UiScreenSpec = {
     id: createId('scr'),
     code: 'SCR-04',
-    name: 'Immutable Audit Trail & Recovery',
+    name: 'Immutable Audit & PII Shield Ledger',
     emoji: '🛡️',
     screenType: 'audit',
-    purpose: 'Provides complete visibility for Compliance, Ops, and Support — showing every action, actor, timestamp, and retry state.',
+    purpose: 'Uneditable Compliance & Ops ledger with live PII masking toggle, timestamped actor trail, and 1-click exception retry.',
     nonTechWalkthrough:
-      '1. Every submit, approve, or reject action from SCR-02 and SCR-03 appears here automatically with timestamps. 2. Masked sensitive fields keep PII safe.',
+      '1. Every submit, approve, or reject event is logged permanently here. 2. Toggle PII Masking to see how sensitive customer IDs stay hidden (`****4321`) for standard ops users.',
     fields: [],
     actions: [
       {
         id: createId('act'),
-        label: 'Export Audit CSV',
-        emoji: '📥',
+        label: 'Toggle PII Mask',
+        emoji: '👁️',
         variant: 'secondary',
-        logicDescription: 'Downloads timestamped uneditable activity history.'
+        logicDescription: 'Demonstrates role-based masking of sensitive customer identifiers.'
       }
     ],
     businessRules: [
-      '🛡️ Append-only history: entries can never be edited or deleted.',
-      '🔒 Sensitive personal/payment IDs stay masked on screen.'
+      '🛡️ Append-only history: rows can never be altered or deleted.',
+      '🔒 Sensitive personal/financial numbers stay masked by default.'
     ],
     emptyStateText: 'No audit events recorded yet in this session.',
     errorStateText: '⚠️ Audit export temporarily unavailable.',
     sampleRecords
   };
 
-  return [dashboardScreen, formScreen, reviewScreen, auditScreen];
+  const flowScreen: UiScreenSpec = {
+    id: createId('scr'),
+    code: 'SCR-05',
+    name: 'Interactive User Journey & Exception Flow',
+    emoji: '🔀',
+    screenType: 'flow',
+    purpose: 'Visual clickable flowchart linking Happy Path, Validation Guard, Credit/Policy Escalation, Network Retry, and Audit Logging.',
+    nonTechWalkthrough:
+      'Click any step in the visual journey diagram below to inspect its plain-English rule or jump straight to that interactive screen.',
+    fields: [],
+    actions: [],
+    businessRules: [
+      '🧭 Visualizes every happy path, validation stop, maker-checker branch, and recovery retry.'
+    ],
+    emptyStateText: 'Journey flow ready.',
+    errorStateText: 'Flow error.',
+    sampleRecords
+  };
+
+  return [dashboardScreen, formScreen, reviewScreen, auditScreen, flowScreen];
+}
+
+export function exportScreenToReactTsx(screen: UiScreenSpec, doc: BrdDocument): string {
+  const componentName = screen.name.replace(/[^a-zA-Z0-9]/g, '') || 'GeneratedScreen';
+  const theme = doc.screenTheme;
+  const primary = theme?.primaryHex || '#6366f1';
+
+  return `import React, { useState } from 'react';
+
+/**
+ * ${screen.code}: ${screen.name}
+ * Generated by BRD Maker UI/UX Architect (${doc.metadata.docCode} v${doc.metadata.version})
+ * Purpose: ${screen.purpose}
+ */
+export function ${componentName}() {
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState<'All' | 'Pending' | 'Flagged' | 'Approved'>('All');
+
+  const records = ${JSON.stringify(screen.sampleRecords, null, 4)};
+  const filtered = records.filter((r) =>
+    (status === 'All' || r.status === status) &&
+    r.title.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 p-6">
+      <div className="max-w-5xl mx-auto space-y-6">
+        <header className="flex items-center justify-between border-b border-slate-800 pb-4">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider" style={{ color: '${primary}' }}>
+              ${screen.code} • ${doc.metadata.projectName}
+            </span>
+            <h1 className="text-2xl font-bold mt-1">${screen.emoji} ${screen.name}</h1>
+            <p className="text-sm text-slate-400">${screen.purpose}</p>
+          </div>
+          <button
+            type="button"
+            className="px-4 py-2 rounded-lg font-semibold text-white"
+            style={{ backgroundColor: '${primary}' }}
+          >
+            ${screen.actions[0]?.emoji || '⚡'} ${screen.actions[0]?.label || 'Primary Action'}
+          </button>
+        </header>
+
+        <div className="flex flex-wrap gap-3 items-center justify-between">
+          <div className="flex gap-2">
+            {(['All', 'Pending', 'Flagged', 'Approved'] as const).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setStatus(tab)}
+                className={\`px-3 py-1.5 rounded-full text-xs font-semibold \${
+                  status === tab ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300'
+                }\`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="🔍 Search records..."
+            className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sm"
+          />
+        </div>
+
+        <div className="grid gap-3">
+          {filtered.map((item) => (
+            <div key={item.id} className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
+              <div>
+                <div className="font-semibold">{item.id} — {item.title}</div>
+                <div className="text-xs text-slate-400">{item.subtitle}</div>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="font-bold">{item.metric}</span>
+                <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300">
+                  {item.status}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+`;
 }
 
 export function exportScreensToStandaloneHtml(doc: BrdDocument): string {
   const esc = (s: string) =>
     (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const primary = doc.screenTheme?.primaryHex || '#6366f1';
 
   const screensHtml = doc.screens
     .map(
@@ -371,7 +485,7 @@ export function exportScreensToStandaloneHtml(doc: BrdDocument): string {
                 (f) =>
                   `<li><strong>${esc(f.label)}</strong> (${esc(f.type)})${f.required ? ' *' : ''} — ${esc(f.validationRule || 'Optional')}</li>`
               )
-              .join('') || '<li>Read-only display table</li>'}
+              .join('') || '<li>Interactive visual telemetry & action workspace</li>'}
           </ul>
         </div>
         <div>
@@ -382,7 +496,7 @@ export function exportScreensToStandaloneHtml(doc: BrdDocument): string {
                 (a) =>
                   `<li><strong>${esc(a.emoji)} ${esc(a.label)}:</strong> ${esc(a.logicDescription)}</li>`
               )
-              .join('')}
+              .join('') || '<li>Clickable flowchart journey nodes</li>'}
           </ul>
         </div>
       </div>
@@ -396,15 +510,15 @@ export function exportScreensToStandaloneHtml(doc: BrdDocument): string {
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>${esc(doc.metadata.title)} — UI/UX Screen Blueprint</title>
+  <title>${esc(doc.metadata.title)} — High-Tech UI/UX Screen Blueprint</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f1f5f9; margin: 0; padding: 2rem; line-height: 1.5; }
-    .wrap { max-width: 980px; margin: 0 auto; }
-    .screen-card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    body { font-family: system-ui, sans-serif; background: #090d16; color: #f1f5f9; margin: 0; padding: 2rem; line-height: 1.5; }
+    .wrap { max-width: 1020px; margin: 0 auto; }
+    .screen-card { background: linear-gradient(145deg, #111827, #0f172a); border: 1px solid #334155; border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 18px 40px rgba(0,0,0,0.4); }
     .screen-head { display: flex; align-items: center; gap: 0.75rem; }
-    .badge { background: #4f46e5; color: #fff; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .badge { background: ${primary}; color: #fff; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
     .purpose { color: #94a3b8; }
-    .walkthrough { background: rgba(79,70,229,0.16); border-left: 3px solid #6366f1; padding: 0.75rem; border-radius: 6px; margin: 0.75rem 0; }
+    .walkthrough { background: rgba(99,102,241,0.14); border-left: 3px solid ${primary}; padding: 0.8rem; border-radius: 6px; margin: 0.75rem 0; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
     h1 { margin-top: 0; }
   </style>

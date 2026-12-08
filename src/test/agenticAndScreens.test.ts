@@ -7,7 +7,12 @@ import {
   synthesizeMissedSuggestions,
   synthesizePlainLanguageScenarios
 } from '../utils/agenticEngine';
-import { exportScreensToStandaloneHtml, generateUiScreens } from '../utils/screenGenerator';
+import { analyzeUploadedReferenceImage } from '../utils/imageAnalyzer';
+import {
+  exportScreenToReactTsx,
+  exportScreensToStandaloneHtml,
+  generateUiScreens
+} from '../utils/screenGenerator';
 import { generateUrgentBrd } from '../utils/urgentGenerator';
 
 describe('Multi-Persona Agentic Engine, 3 BRD Modes & UI/UX Screen Designer', () => {
@@ -56,8 +61,40 @@ describe('Multi-Persona Agentic Engine, 3 BRD Modes & UI/UX Screen Designer', ()
     expect(doc.scenarios.some((s) => s.title.includes('💳'))).toBe(true);
     expect(doc.governanceRules.some((g) => g.role === 'credit')).toBe(true);
     expect(doc.governanceRules.some((g) => g.role === 'compliance')).toBe(true);
-    expect(doc.screens.length).toBe(4);
+    expect(doc.screens.length).toBe(5);
     expect(doc.suggestions.length).toBeGreaterThan(0);
+  });
+
+  it('analyzes uploaded screen image for UI inspiration while keeping attachments hidden from BRD unless requested', async () => {
+    const attachment = {
+      id: 'img_test',
+      name: 'mobile-checkout-ref.png',
+      mimeType: 'image/png',
+      originalBytes: 1024,
+      compressedBytes: 320,
+      savingsPct: 68.8,
+      sha256: 'abc123',
+      dataUrl: 'data:image/png;base64,iVBORw0KGgo=',
+      purpose: 'screen-inspiration' as const,
+      notes: 'Clean mobile checkout reference'
+    };
+
+    const theme = await analyzeUploadedReferenceImage(attachment, 'mobile payment');
+    expect(theme.inspiredByAttachmentName).toBe('mobile-checkout-ref.png');
+    expect(theme.layoutArchetype).toBe('mobile-first');
+
+    const doc = generateUrgentBrd({
+      notes: 'Quick mobile checkout',
+      templateId: 'auto',
+      depth: 'full',
+      attachments: [attachment],
+      screenTheme: theme,
+      includeAttachmentsInBrd: false
+    });
+    expect(doc.enabledSections.attachments).toBe(false);
+    expect(doc.screenTheme?.inspiredByAttachmentName).toBe('mobile-checkout-ref.png');
+    expect(doc.screens[0].businessRules.some((r) => r.includes('mobile-checkout-ref.png'))).toBe(true);
+    expect(exportScreenToReactTsx(doc.screens[0], doc)).toContain('export function');
   });
 
   it('applies missed-scenario suggestions directly to BRD and generates interactive UI/UX screens + HTML', () => {
