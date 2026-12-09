@@ -259,7 +259,109 @@ export function buildDocxDocument(doc: BrdDocument): Document {
         break;
 
       case 'functionalRequirements':
-        children.push(makeHeading('7. How It Works: Rules, Logic & Real Examples'));
+        children.push(makeHeading('7. How It Works: Screens, Rules & Real Examples'));
+        if (doc.screenSpecs && doc.screenSpecs.length > 0) {
+          if (doc.workflowEngineRule) {
+            children.push(makeLabeledParagraph('Single Workflow Engine', doc.workflowEngineRule));
+          }
+          children.push(
+            makeStyledTable(
+              ['Screen', 'Location', 'Purpose'],
+              doc.screenSpecs.map((sp) => [`${sp.screenNumber} — ${sp.title}`, sp.navigationPath, sp.purpose])
+            )
+          );
+          for (const sp of doc.screenSpecs) {
+            children.push(makeHeading(`${sp.screenNumber}: ${sp.title}`));
+            children.push(makeLabeledParagraph('Where to open', sp.navigationPath));
+            if (sp.existingNote) {
+              children.push(makeLabeledParagraph('Note', sp.existingNote));
+            }
+            if (sp.staticSections && sp.staticSections.length > 0) {
+              children.push(
+                makeStyledTable(
+                  ['Read-Only Reference Section', 'Details Shown'],
+                  sp.staticSections.map((st) => [st.title, st.details])
+                )
+              );
+            }
+            if (sp.elementsTable.length > 0) {
+              children.push(
+                makeStyledTable(
+                  ['Element / Column', 'Type', 'Simple Business Logic'],
+                  sp.elementsTable.map((e) => [e.element, e.type, e.logic])
+                )
+              );
+            }
+            if (sp.editabilityRules && sp.editabilityRules.length > 0) {
+              children.push(
+                makeStyledTable(
+                  ['Editability / Safety Rule', 'How It Works'],
+                  sp.editabilityRules.map((er) => [er.rule, er.detail])
+                )
+              );
+            }
+            if (sp.fieldGroups) {
+              for (const fg of sp.fieldGroups) {
+                children.push(
+                  new Paragraph({
+                    spacing: { before: 140, after: 60 },
+                    children: [new TextRun({ text: fg.groupTitle, bold: true, size: 22 })]
+                  }),
+                  makeStyledTable(
+                    ['Field (* Mandatory)', 'Input Type', 'Rules & Options'],
+                    fg.fields.map((fld) => [`${fld.label}${fld.required ? ' *' : ''}`, fld.inputType, fld.rules])
+                  )
+                );
+              }
+            }
+            if (sp.actionAndTimelineRules && sp.actionAndTimelineRules.length > 0) {
+              for (const rule of sp.actionAndTimelineRules) {
+                children.push(
+                  new Paragraph({
+                    spacing: { after: 60 },
+                    children: [new TextRun({ text: `• ${rule}`, size: 20, color: '334155' })]
+                  })
+                );
+              }
+            }
+          }
+          if (doc.roleStatusMatrix && doc.roleStatusMatrix.length > 0) {
+            children.push(
+              makeHeading('Roles & Permitted Actions Matrix'),
+              makeStyledTable(
+                [
+                  'Status',
+                  doc.roleColumnLabels?.actor1 || 'Primary User Sees',
+                  doc.roleColumnLabels?.actor2 || 'Operations / Branch Sees',
+                  doc.roleColumnLabels?.actor3 || 'Approver Sees'
+                ],
+                doc.roleStatusMatrix.map((m) => [m.status, m.actor1View, m.actor2View, m.actor3View])
+              )
+            );
+          }
+          if (doc.syncAndAuditRules && doc.syncAndAuditRules.length > 0) {
+            children.push(makeHeading('Cross-Screen Single-Source Sync Rules'));
+            for (const rule of doc.syncAndAuditRules) {
+              children.push(
+                new Paragraph({
+                  spacing: { after: 60 },
+                  children: [new TextRun({ text: `• ${rule}`, size: 20, color: '334155' })]
+                })
+              );
+            }
+          }
+          if (doc.modifiedImprovements && doc.modifiedImprovements.length > 0) {
+            children.push(makeHeading('Improvements & Edge-Case Safeguards Added'));
+            for (const imp of doc.modifiedImprovements) {
+              children.push(
+                new Paragraph({
+                  spacing: { after: 60 },
+                  children: [new TextRun({ text: `✓ ${imp}`, size: 20, color: '1E293B' })]
+                })
+              );
+            }
+          }
+        }
         if (doc.functionalRequirements.length > 0) {
           children.push(
             makeStyledTable(
@@ -272,7 +374,7 @@ export function buildDocxDocument(doc: BrdDocument): Document {
               ])
             )
           );
-        } else {
+        } else if (!doc.screenSpecs || doc.screenSpecs.length === 0) {
           children.push(new Paragraph({ text: 'No rules or logic added yet.' }));
         }
         break;

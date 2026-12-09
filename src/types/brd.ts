@@ -279,6 +279,51 @@ export interface RevisionEntry {
   summary: string;
 }
 
+export interface ScreenBlueprintElement {
+  element: string;
+  type: string;
+  logic: string;
+}
+
+export interface ScreenFieldItem {
+  label: string;
+  inputType: string;
+  required: boolean;
+  rules: string;
+}
+
+export interface ScreenFieldGroup {
+  groupTitle: string;
+  fields: ScreenFieldItem[];
+}
+
+export interface ScreenStaticSection {
+  title: string;
+  details: string;
+}
+
+export interface ScreenBlueprintSpec {
+  id: string;
+  screenNumber: string;
+  title: string;
+  changeKind: 'Modify' | 'New';
+  navigationPath: string;
+  purpose: string;
+  existingNote?: string;
+  staticSections?: ScreenStaticSection[];
+  elementsTable: ScreenBlueprintElement[];
+  editabilityRules?: Array<{ rule: string; detail: string }>;
+  fieldGroups?: ScreenFieldGroup[];
+  actionAndTimelineRules?: string[];
+}
+
+export interface RoleStatusMatrixRow {
+  status: string;
+  actor1View: string;
+  actor2View: string;
+  actor3View: string;
+}
+
 export interface BrdDocument {
   id: string;
   createdAt: string;
@@ -308,6 +353,12 @@ export interface BrdDocument {
   timeline: TimelineMilestone[];
   approvals: ApprovalEntry[];
   revisions: RevisionEntry[];
+  workflowEngineRule?: string;
+  screenSpecs?: ScreenBlueprintSpec[];
+  roleColumnLabels?: { actor1: string; actor2: string; actor3: string };
+  roleStatusMatrix?: RoleStatusMatrixRow[];
+  syncAndAuditRules?: string[];
+  modifiedImprovements?: string[];
 }
 
 export interface BrdSnapshot {

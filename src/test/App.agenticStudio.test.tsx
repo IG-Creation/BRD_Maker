@@ -107,7 +107,9 @@ describe('BRD Maker Agentic Studio, 3 Modes, Interactive Screens & Supabase UI',
 
     const preview = screen.getByLabelText('Live Executive Document Preview');
     expect(within(preview).getByText(/How the Process Works \(Step-by-Step Flow\)/i)).toBeInTheDocument();
-    expect(within(preview).getByText(/How It Works: Key Rules & Real Examples/i)).toBeInTheDocument();
+    expect(within(preview).getByText(/How It Works: Screens, Rules & Real Examples/i)).toBeInTheDocument();
+    expect(within(preview).getByText('Screen 1 (Modify)', { selector: '.screen-spec-header .spec-kind-badge' })).toBeInTheDocument();
+    expect(within(preview).getByText(/Roles & Permitted Actions/i)).toBeInTheDocument();
     expect(within(preview).queryByText('FR-001')).not.toBeInTheDocument();
     expect(within(preview).queryByText('Module')).not.toBeInTheDocument();
   });

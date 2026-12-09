@@ -145,7 +145,15 @@ export function hydrateBrdDocument(raw: Partial<BrdDocument>): BrdDocument {
     risks: Array.isArray(raw.risks) ? raw.risks : [],
     timeline: Array.isArray(raw.timeline) ? raw.timeline : [],
     approvals: Array.isArray(raw.approvals) ? raw.approvals : [],
-    revisions: Array.isArray(raw.revisions) && raw.revisions.length > 0 ? raw.revisions : base.revisions
+    revisions: Array.isArray(raw.revisions) && raw.revisions.length > 0 ? raw.revisions : base.revisions,
+    workflowEngineRule: raw.workflowEngineRule ?? base.workflowEngineRule,
+    screenSpecs: Array.isArray(raw.screenSpecs) ? raw.screenSpecs : base.screenSpecs,
+    roleColumnLabels: raw.roleColumnLabels ?? base.roleColumnLabels,
+    roleStatusMatrix: Array.isArray(raw.roleStatusMatrix) ? raw.roleStatusMatrix : base.roleStatusMatrix,
+    syncAndAuditRules: Array.isArray(raw.syncAndAuditRules) ? raw.syncAndAuditRules : base.syncAndAuditRules,
+    modifiedImprovements: Array.isArray(raw.modifiedImprovements)
+      ? raw.modifiedImprovements
+      : base.modifiedImprovements
   };
 }
 

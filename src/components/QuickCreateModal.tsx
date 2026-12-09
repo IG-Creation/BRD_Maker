@@ -38,6 +38,11 @@ Problem: Support team currently processes 400+ manual refund tickets per week in
 - KPI: Reduce refund support ticket volume by 55% within 45 days.
 - Risk: Fraudulent repeat refund abuse on high-value SKUs.`;
 
+const SAMPLE_VENDOR_VERIFICATION_BRIEF = `Vendor Verification Workflow — Legal & Technical Verification
+Screen 1 (Modify): Loan Application -> Verification Tab — add Verification Status, Remarks Eye icon, Open Verification Case & View in Queue menu actions, keeping Vendor Status, User Status & Verification Status separate.
+Screen 2 (New): Vendor Verification Master Queue (Loan Origination -> Vendor Verification) — App ID, Legal/Technical Type, Branch, Applicant, Loan Amount, Vendor, Stage-Aware TAT red breach alert, Applicant Eye preview, Review & Approve vs View button.
+Screen 3 (New): Verification Case Workspace — Read-only Applicant, Loan & Collateral sections; Vendor edits Legal/Technical report + PDF upload while In Progress or Sent Back (Attempt N archive); Approve / Send Back modals with mandatory remarks & Case Timeline.`;
+
 const SAMPLE_CREDIT_BRIEF = `Instant Credit Line Approval & Policy Exception Desk for B2B merchants.
 - Check KYC, credit bureau score, and exposure cap ($50k auto-approve limit).
 - Route borderline or high-value requests to Maker-Checker Credit & Policy Head screen.
@@ -281,6 +286,13 @@ export function QuickCreateModal({
               <div className="field-header-inline">
                 <span>Share Requirement (Short sentence, bullets, or notes)</span>
                 <div className="toolbar-left">
+                  <button
+                    type="button"
+                    className="link-btn"
+                    onClick={() => setNotes(SAMPLE_VENDOR_VERIFICATION_BRIEF)}
+                  >
+                    Load Vendor Verification Example
+                  </button>
                   <button
                     type="button"
                     className="link-btn"

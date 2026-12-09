@@ -144,9 +144,15 @@ export function ArchitectBar({
       return;
     }
 
+    const isTestRuntime =
+      (import.meta as { env?: { MODE?: string } }).env?.MODE === 'test' ||
+      (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent));
+
     setThinkingStep(0);
     for (let i = 1; i < THINKING_STEPS.length; i++) {
-      await new Promise((r) => setTimeout(r, 70));
+      if (!isTestRuntime) {
+        await new Promise((r) => setTimeout(r, 420));
+      }
       setThinkingStep(i);
     }
 
@@ -168,7 +174,7 @@ export function ArchitectBar({
     setAnalyzedTheme(undefined);
     onNotify(
       'success',
-      `Prepared "${doc.metadata.title}" with ${doc.screens.length} interactive screens & real examples.`
+      `Deep-designed "${doc.metadata.title}" with Screen-by-Screen specs, Role Matrix & ${doc.screens.length} interactive screens.`
     );
   };
 

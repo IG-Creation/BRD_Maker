@@ -159,6 +159,41 @@ export function exportBrdToMarkdown(doc: BrdDocument): string {
           }
         }
         lines.push('');
+        if (doc.screenSpecs && doc.screenSpecs.length > 0) {
+          lines.push('## Screen-by-Screen Specifications');
+          lines.push('');
+          if (doc.workflowEngineRule) {
+            lines.push(`> ${doc.workflowEngineRule}`);
+            lines.push('');
+          }
+          for (const sp of doc.screenSpecs) {
+            lines.push(`### ${sp.screenNumber}: ${sp.title}`);
+            lines.push(`- **Where:** ${sp.navigationPath}`);
+            lines.push(`- **Purpose:** ${sp.purpose}`);
+            if (sp.elementsTable.length > 0) {
+              lines.push('| Element / Column | Type | Simple Business Logic |');
+              lines.push('| --- | --- | --- |');
+              for (const el of sp.elementsTable) {
+                lines.push(`| ${escapePipe(el.element)} | ${escapePipe(el.type)} | ${escapePipe(el.logic)} |`);
+              }
+            }
+            lines.push('');
+          }
+        }
+        if (doc.roleStatusMatrix && doc.roleStatusMatrix.length > 0) {
+          lines.push('## Roles & Permitted Actions Matrix');
+          lines.push('');
+          lines.push(
+            `| Status | ${escapePipe(doc.roleColumnLabels?.actor1 || 'Primary User')} | ${escapePipe(doc.roleColumnLabels?.actor2 || 'Branch / Ops')} | ${escapePipe(doc.roleColumnLabels?.actor3 || 'Approver')} |`
+          );
+          lines.push('| --- | --- | --- | --- |');
+          for (const row of doc.roleStatusMatrix) {
+            lines.push(
+              `| ${escapePipe(row.status)} | ${escapePipe(row.actor1View)} | ${escapePipe(row.actor2View)} | ${escapePipe(row.actor3View)} |`
+            );
+          }
+          lines.push('');
+        }
         break;
 
       case 'nonFunctionalRequirements':

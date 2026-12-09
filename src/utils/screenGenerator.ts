@@ -21,13 +21,45 @@ export function generateUiScreens(
   screenTheme?: ScreenDesignTheme
 ): UiScreenSpec[] {
   const context = `${title} ${notes}`.toLowerCase();
+  const isVerification =
+    /\b(vendor verification|legal verification|technical verification|loan origination|circle rate|chain of title)\b/.test(
+      context
+    );
   const isCredit =
-    activePersonas.includes('credit') ||
-    /\b(credit|loan|limit|limits|bnpl|underwrit\w*|lending|payout\w*)\b/.test(context);
+    !isVerification &&
+    (activePersonas.includes('credit') ||
+      /\b(credit|loan|limit|limits|bnpl|underwrit\w*|lending|payout\w*)\b/.test(context));
   const isCheckout = /\b(checkout|cart|payment\w*|refund\w*|order\w*|wallet\w*)\b/.test(context);
   const isApi = /\b(api|webhook\w*|sync|erp|crm|integration\w*)\b/.test(context);
 
-  const sampleRecords: UiSampleRecord[] = isCredit
+  const sampleRecords: UiSampleRecord[] = isVerification
+    ? [
+        {
+          id: 'APP-8841-TECH',
+          title: 'Sunrise Textiles — Technical Verification',
+          subtitle: 'Submitted by Branch • Market Value Rs 85L • Stage SLA: 14h left',
+          metric: 'Attempt 1',
+          status: 'Pending',
+          owner: 'Approver Desk'
+        },
+        {
+          id: 'APP-8841-LEGAL',
+          title: 'Sunrise Textiles — Legal Verification',
+          subtitle: 'Sent Back to Vendor • Chain of Title Check Missing • ⚠ TAT Breach',
+          metric: 'Attempt 2',
+          status: 'Flagged',
+          owner: 'Legal Vendor'
+        },
+        {
+          id: 'APP-8829-TECH',
+          title: 'Horizon Foods — Technical Verification',
+          subtitle: 'Approved by Chief Credit Approver • Ready to Mark Completed',
+          metric: 'Approved',
+          status: 'Approved',
+          owner: 'Branch Ops'
+        }
+      ]
+    : isCredit
     ? [
         {
           id: 'REQ-901',

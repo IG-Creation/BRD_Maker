@@ -12,6 +12,7 @@ import {
   synthesizeMissedSuggestions,
   synthesizePlainLanguageScenarios
 } from '../utils/agenticEngine';
+import { synthesizeDeepBrdArchitecture } from '../utils/deepBrdArchitect';
 import { createId, futureIsoDate, todayIsoDate } from '../utils/id';
 import { generateUiScreens } from '../utils/screenGenerator';
 
@@ -293,6 +294,10 @@ function baseDocument(
   const screens =
     overrides.screens ||
     generateUiScreens(title, contextText, frs, governanceRules, activePersonas, attachments);
+  const deepArch =
+    templateId === 'blank'
+      ? null
+      : synthesizeDeepBrdArchitecture(title, contextText, frs, templateId, activePersonas);
 
   return {
     id: createId('brd'),
@@ -340,7 +345,13 @@ function baseDocument(
         author: overrides.owner || 'Product Manager',
         summary: 'Initial draft prepared for cross-team review.'
       }
-    ]
+    ],
+    workflowEngineRule: overrides.workflowEngineRule ?? deepArch?.workflowEngineRule,
+    screenSpecs: overrides.screenSpecs ?? deepArch?.screenSpecs,
+    roleColumnLabels: overrides.roleColumnLabels ?? deepArch?.roleColumnLabels,
+    roleStatusMatrix: overrides.roleStatusMatrix ?? deepArch?.roleStatusMatrix,
+    syncAndAuditRules: overrides.syncAndAuditRules ?? deepArch?.syncAndAuditRules,
+    modifiedImprovements: overrides.modifiedImprovements ?? deepArch?.modifiedImprovements
   };
 }
 
@@ -1619,6 +1630,190 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
             targetDate: opts?.targetLaunchDate || futureIsoDate(21),
             owner: 'Operations & Credit',
             status: 'Not Started'
+          }
+        ],
+        approvals: []
+      })
+  },
+  {
+    id: 'vendor-verification',
+    name: 'Vendor Verification Workflow (Legal & Technical)',
+    category: 'Loan Origination / Ops',
+    tagline: 'Screen-by-screen workflow across Loan Verification Tab, Master Queue, and Case Workspace with Status x Role Matrix.',
+    estimatedMinutes: 3,
+    build: (opts) =>
+      baseDocument('vendor-verification', {
+        ...opts,
+        activePersonas: opts?.activePersonas || ['product', 'uiux', 'ops', 'policy', 'credit', 'compliance'],
+        metadata: {
+          docCode: 'BRD-2026-801',
+          title: opts?.title || 'Vendor Verification Workflow — Legal & Technical Verification',
+          projectName: opts?.projectName || 'Loan Origination Verification Suite',
+          version: '1.0',
+          status: 'In Review',
+          owner: opts?.owner || 'Loan Origination Product Lead',
+          department: 'Loan Origination, Legal & Operations',
+          targetLaunchDate: opts?.targetLaunchDate || futureIsoDate(21),
+          lastUpdated: todayIsoDate(),
+          tags: ['Loan Origination', 'Legal', 'Technical', 'Master Queue']
+        },
+        executiveSummary: {
+          problemStatement:
+            'Right now, Legal and Technical vendor checks live in disconnected tabs and offline follow-ups. Branch staff and Approvers cannot track stage-wise delays cleanly, see remarks in one place, or prevent unapproved cases from being closed early.',
+          proposedSolution:
+            'Connect three synchronized screens powered by one central status engine: update the Loan Application -> Verification tab with live status and remarks popup, launch a new Vendor Verification Master Queue, and provide a shared Verification Case Workspace for Vendor submission, Branch forwarding, and Approver sign-off.',
+          businessValue:
+            'Cuts Legal & Technical verification turnaround by 40%, keeps every Attempt history preserved without overwrites, and stops accidental early case closure.',
+          urgencyDriver: 'Priority rollout for Branch Operations, Credit, and Legal Compliance approval.'
+        },
+        objectives: [
+          {
+            id: createId('obj'),
+            objective: 'Eliminate status mismatches across teams',
+            kpiMetric: 'Cases where Application tab, Queue, and Case screen show identical live status',
+            baseline: 'Manual reconciliation',
+            target: '100% live sync',
+            timeframe: 'At Launch'
+          }
+        ],
+        stakeholders: [
+          {
+            id: createId('stk'),
+            name: opts?.owner || 'Loan Origination Product Lead',
+            role: 'Product Lead',
+            department: 'Product',
+            raci: 'Accountable',
+            signOffStatus: 'Approved'
+          },
+          {
+            id: createId('stk'),
+            name: 'Head of Branch Operations',
+            role: 'Operations Approver',
+            department: 'Operations',
+            raci: 'Consulted',
+            signOffStatus: 'Pending'
+          },
+          {
+            id: createId('stk'),
+            name: 'Chief Legal & Credit Approver',
+            role: 'Final Decision Owner',
+            department: 'Legal & Credit',
+            raci: 'Consulted',
+            signOffStatus: 'Pending'
+          }
+        ],
+        inScope: [
+          {
+            id: createId('in'),
+            item: 'Screen 1 (Modify): Loan Application -> Verification tab with Verification Status, Remarks Eye Popup, and Case/Queue shortcuts',
+            rationale: 'Gives instant visibility right inside the loan file',
+            phase: 'Phase 1'
+          },
+          {
+            id: createId('in'),
+            item: 'Screen 2 (New): Vendor Verification Master Queue with Stage-Aware TAT alerts and Applicant Eye Preview',
+            rationale: 'One central place to track Legal & Technical queues without missing SLA delays',
+            phase: 'Phase 1'
+          },
+          {
+            id: createId('in'),
+            item: 'Screen 3 (New): Shared Verification Case Workspace with Technical/Legal report forms, Attempt N history, Role-Status Matrix & Case Timeline',
+            rationale: 'Single source of truth for Vendor submission, Branch review, and Approver sign-off',
+            phase: 'Phase 1'
+          }
+        ],
+        outOfScope: [
+          {
+            id: createId('out'),
+            item: 'Automated vendor invoice billing and GST payout settlement',
+            rationale: 'Handled separately in Phase 2 Finance automation',
+            phase: 'Phase 2'
+          }
+        ],
+        personasFlows: [
+          {
+            id: createId('per'),
+            personaName: 'External Vendor (Legal / Technical)',
+            roleDescription: 'Visits property or verifies legal title deeds and uploads signed report.',
+            painPoints: 'Rework feedback often gets lost over phone calls and overwrites prior submissions.',
+            primaryFlow: '1. Open assigned case -> 2. Fill Technical or Legal fields + upload signed PDF -> 3. Submit Report (or Attempt N on rework).'
+          },
+          {
+            id: createId('per'),
+            personaName: 'Branch User & Approver',
+            roleDescription: 'Branch verifies submission and forwards to Approver; Approver gives final decision.',
+            painPoints: 'Must open multiple tools to inspect applicant details, collateral files, and prior remarks.',
+            primaryFlow: '1. Track in Master Queue -> 2. Open Case Workspace -> 3. Approve or Send Back with mandatory remarks -> 4. Branch marks Completed.'
+          }
+        ],
+        functionalRequirements: [
+          {
+            id: createId('fr'),
+            code: 'FR-001',
+            module: 'Screen 1 & Sync',
+            title: 'Screen 1: Keep Vendor Status, User Status & Verification Status separate and synced',
+            description:
+              'Add read-only Verification Status badge (9 official states matching Screen 3), Remarks eye icon (greyed out with "No remarks yet" until Approve/Send Back occurs), and Open Verification Case / View in Queue menu actions.',
+            priority: 'Must Have',
+            acceptanceCriteria:
+              'Given an Approver records Send Back to Vendor with remarks in Screen 3, when opening Screen 1, then Verification Status shows Sent Back to Vendor and the Remarks eye icon opens the exact comment, author, and timestamp.',
+            status: 'Proposed'
+          },
+          {
+            id: createId('fr'),
+            code: 'FR-002',
+            module: 'Screen 2',
+            title: 'Screen 2: Vendor Verification Master Queue with Stage-Aware TAT & Eye Preview',
+            description:
+              'Show one row per Verification Type per Loan Application with App ID, Type (Legal/Technical), Branch, Applicant, Amount, Vendor, Initiated By/On, stage-aware red TAT breach alerts, read-only Applicant eye popup, and Review & Approve vs View actions.',
+            priority: 'Must Have',
+            acceptanceCriteria:
+              'Given a case in Submitted by Branch exceeding Approver SLA while an Approver opens the queue, when viewing Screen 2, then red warning icon flags the overdue stage and action button shows Review & Approve.',
+            status: 'Proposed'
+          },
+          {
+            id: createId('fr'),
+            code: 'FR-003',
+            module: 'Screen 3',
+            title: 'Screen 3: Role-locked Technical/Legal report form, Attempt counter & mandatory approval remarks',
+            description:
+              'Show read-only Applicant, Loan, and Collateral sections; allow only Vendor to edit form while In Progress or Sent Back to Vendor (requiring signed PDF upload and Attempt N archival); enforce Approve / Send Back confirmation modals with required remarks and block Mark as Completed before Approved.',
+            priority: 'Must Have',
+            acceptanceCriteria:
+              'Given Branch clicks Mark as Completed before Verification Status reaches Approved, when submitted, then completion is blocked with clear message while Attempt history and Case Timeline preserve every prior action.',
+            status: 'Proposed'
+          }
+        ],
+        nonFunctionalRequirements: [
+          {
+            id: createId('nfr'),
+            code: 'NFR-001',
+            category: 'Compliance',
+            requirement: 'Every transition across Screen 1, 2, and 3 writes to one single record with permanent Case Timeline history.',
+            targetMetric: 'Zero duplicate status copies + complete who/what/when log',
+            priority: 'Must Have'
+          }
+        ],
+        assumptionsDependencies: [],
+        risks: [
+          {
+            id: createId('rsk'),
+            code: 'RSK-001',
+            description: 'Legal passes while Technical is sent back, risking accidental early loan approval.',
+            likelihood: 'Medium',
+            impact: 'High',
+            mitigation: 'Gate overall loan verification readiness so BOTH Legal and Technical must be Approved/Completed before closing.',
+            owner: 'Loan Origination Product Lead'
+          }
+        ],
+        timeline: [
+          {
+            id: createId('ms'),
+            phase: 'Phase 1: Ops, Legal & Credit Sign-Off',
+            deliverable: 'Sign-off on Screen 1/2/3 layout, SLA timers & Status x Role matrix',
+            targetDate: futureIsoDate(7),
+            owner: 'Loan Origination Product Lead',
+            status: 'In Progress'
           }
         ],
         approvals: []

@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react';
 import { BrdDocument, SectionId } from '../types/brd';
 import { buildDepartmentQuickChecks } from '../utils/departmentGuide';
 import {
@@ -11,11 +12,11 @@ interface DocumentPreviewProps {
   onJumpToSection: (section: SectionId) => void;
 }
 
-export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) {
+export const DocumentPreview = memo(function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) {
   const enabled = (id: SectionId) => doc.enabledSections[id] !== false;
   const mustHaveCount = doc.functionalRequirements.filter((f) => f.priority === 'Must Have').length;
-  const deptChecks = buildDepartmentQuickChecks(doc);
-  const processSteps = buildVisualProcessSteps(doc);
+  const deptChecks = useMemo(() => buildDepartmentQuickChecks(doc), [doc]);
+  const processSteps = useMemo(() => buildVisualProcessSteps(doc), [doc]);
 
   return (
     <section className="preview-pane" aria-label="Live Executive Document Preview">
@@ -315,42 +316,240 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
                 </section>
               );
 
-            case 'functionalRequirements':
+            case 'functionalRequirements': {
+              const hasScreenSpecs = Boolean(doc.screenSpecs && doc.screenSpecs.length > 0);
+              const isOnePager = doc.depth === 'one-pager' || doc.depth === 'express';
               return (
                 <section
                   key={sectionId}
                   className="doc-section"
                   onClick={() => onJumpToSection('functionalRequirements')}
                 >
-                  <h2>7. How It Works: Key Rules &amp; Real Examples</h2>
-                  {doc.functionalRequirements.length === 0 ? (
+                  <h2>7. How It Works: Screens, Rules &amp; Real Examples</h2>
+
+                  {hasScreenSpecs && (
+                    <div className="deep-spec-wrap">
+                      {doc.modifiedImprovements && doc.modifiedImprovements.length > 0 && !isOnePager && (
+                        <div className="improvements-box">
+                          <strong>✨ Built-In Improvements &amp; Edge-Case Safeguards</strong>
+                          <ul>
+                            {doc.modifiedImprovements.map((imp, idx) => (
+                              <li key={idx}>{imp}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      <div className="screen-scope-strip">
+                        <div className="screen-scope-head">
+                          <strong>🧭 Scope of Change Across Screens</strong>
+                          {doc.workflowEngineRule && <p>{doc.workflowEngineRule}</p>}
+                        </div>
+                        <div className="screen-scope-chips">
+                          {doc.screenSpecs!.map((sp) => (
+                            <div key={sp.id} className="scope-chip-card">
+                              <span className={`spec-kind-badge ${sp.changeKind === 'Modify' ? 'kind-modify' : 'kind-new'}`}>
+                                {sp.screenNumber}
+                              </span>
+                              <strong>{sp.title}</strong>
+                              <span className="subtext">{sp.purpose}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {!isOnePager &&
+                        doc.screenSpecs!.map((sp, sIdx) => (
+                          <div key={sp.id} className={`screen-spec-card spec-tone-${sIdx % 3}`}>
+                            <div className="screen-spec-header">
+                              <div>
+                                <span className={`spec-kind-badge ${sp.changeKind === 'Modify' ? 'kind-modify' : 'kind-new'}`}>
+                                  {sp.screenNumber}
+                                </span>
+                                <div className="screen-spec-title">{sp.title}</div>
+                              </div>
+                              <span className="spec-nav-line">📍 {sp.navigationPath}</span>
+                            </div>
+                            <p className="story-logic">{sp.purpose}</p>
+                            {sp.existingNote && (
+                              <div className="spec-existing-note">📌 {sp.existingNote}</div>
+                            )}
+
+                            {sp.staticSections && sp.staticSections.length > 0 && (
+                              <div className="spec-subblock">
+                                <strong>Read-Only Reference Sections (Always Visible)</strong>
+                                <div className="story-cards-grid">
+                                  {sp.staticSections.map((st, idx) => (
+                                    <div key={idx} className="story-mini-card">
+                                      <h4>{st.title}</h4>
+                                      <p className="spec-mini-text">{st.details}</p>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {sp.elementsTable.length > 0 && (
+                              <table className="doc-table mt-xs">
+                                <thead>
+                                  <tr>
+                                    <th>Element / Column</th>
+                                    <th>Type</th>
+                                    <th>Simple Business Logic</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {sp.elementsTable.map((row, rIdx) => (
+                                    <tr key={rIdx}>
+                                      <td><strong>{row.element}</strong></td>
+                                      <td>{row.type}</td>
+                                      <td>{row.logic}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            )}
+
+                            {sp.editabilityRules && sp.editabilityRules.length > 0 && (
+                              <div className="spec-subblock">
+                                <strong>Form Editability &amp; Rework Rules</strong>
+                                <table className="doc-table">
+                                  <thead>
+                                    <tr>
+                                      <th>Rule</th>
+                                      <th>How It Works</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {sp.editabilityRules.map((er, eIdx) => (
+                                      <tr key={eIdx}>
+                                        <td><strong>{er.rule}</strong></td>
+                                        <td>{er.detail}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            )}
+
+                            {sp.fieldGroups && sp.fieldGroups.length > 0 && (
+                              <div className="spec-fieldgroups">
+                                {sp.fieldGroups.map((fg, fIdx) => (
+                                  <div key={fIdx} className="spec-subblock">
+                                    <strong>{fg.groupTitle} (* = Mandatory)</strong>
+                                    <table className="doc-table">
+                                      <thead>
+                                        <tr>
+                                          <th>Field</th>
+                                          <th>Input Type</th>
+                                          <th>Simple Rules &amp; Options</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        {fg.fields.map((fld, idx) => (
+                                          <tr key={idx}>
+                                            <td>
+                                              <strong>
+                                                {fld.label}
+                                                {fld.required ? ' *' : ''}
+                                              </strong>
+                                            </td>
+                                            <td>{fld.inputType}</td>
+                                            <td>{fld.rules}</td>
+                                          </tr>
+                                        ))}
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            {sp.actionAndTimelineRules && sp.actionAndTimelineRules.length > 0 && (
+                              <div className="spec-subblock">
+                                <strong>Decision Actions &amp; Timeline History</strong>
+                                <ul className="spec-bullets">
+                                  {sp.actionAndTimelineRules.map((rule, rIdx) => (
+                                    <li key={rIdx}>{rule}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+
+                      {doc.roleStatusMatrix && doc.roleStatusMatrix.length > 0 && (
+                        <div className="screen-spec-card spec-tone-2">
+                          <div className="screen-spec-header">
+                            <div className="screen-spec-title">🔑 Roles &amp; Permitted Actions (By Current Status)</div>
+                          </div>
+                          <table className="doc-table">
+                            <thead>
+                              <tr>
+                                <th>Status</th>
+                                <th>{doc.roleColumnLabels?.actor1 || 'Primary User Sees'}</th>
+                                <th>{doc.roleColumnLabels?.actor2 || 'Operations / Branch Sees'}</th>
+                                <th>{doc.roleColumnLabels?.actor3 || 'Approver Sees'}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {doc.roleStatusMatrix.map((row, idx) => (
+                                <tr key={idx}>
+                                  <td><strong>{row.status}</strong></td>
+                                  <td>{row.actor1View}</td>
+                                  <td>{row.actor2View}</td>
+                                  <td>{row.actor3View}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+
+                      {doc.syncAndAuditRules && doc.syncAndAuditRules.length > 0 && !isOnePager && (
+                        <div className="sync-rule-banner">
+                          <strong>🔄 Cross-Screen Sync &amp; Safety Rules (Critical)</strong>
+                          <ul className="spec-bullets">
+                            {doc.syncAndAuditRules.map((r, idx) => (
+                              <li key={idx}>{r}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {doc.functionalRequirements.length === 0 && !hasScreenSpecs ? (
                     <p className="doc-empty">No business rules added yet.</p>
                   ) : (
-                    <div className="story-cards-list">
-                      {doc.functionalRequirements.map((fr, idx) => (
-                        <div key={fr.id} className={`story-card story-tone-${idx % 4}`}>
-                          <div className="story-card-head">
-                            <span className="story-num">{idx + 1}</span>
-                            <strong>{fr.title || 'Core Rule'}</strong>
-                            <span className={`story-priority prio-${fr.priority.toLowerCase().replace(/[^a-z]/g, '-')}`}>
-                              {formatImportanceLabel(fr.priority)}
-                            </span>
+                    doc.functionalRequirements.length > 0 && (
+                      <div className="story-cards-list mt-sm">
+                        {doc.functionalRequirements.map((fr, idx) => (
+                          <div key={fr.id} className={`story-card story-tone-${idx % 4}`}>
+                            <div className="story-card-head">
+                              <span className="story-num">{idx + 1}</span>
+                              <strong>{fr.title || 'Core Rule'}</strong>
+                              <span className={`story-priority prio-${fr.priority.toLowerCase().replace(/[^a-z]/g, '-')}`}>
+                                {formatImportanceLabel(fr.priority)}
+                              </span>
+                            </div>
+                            {fr.description && (
+                              <p className="story-logic">
+                                <strong>How it works:</strong> {fr.description}
+                              </p>
+                            )}
+                            <div className="story-example">
+                              <span>💡</span>
+                              <span>{formatHumanExample(fr)}</span>
+                            </div>
                           </div>
-                          {fr.description && (
-                            <p className="story-logic">
-                              <strong>How it works:</strong> {fr.description}
-                            </p>
-                          )}
-                          <div className="story-example">
-                            <span>💡</span>
-                            <span>{formatHumanExample(fr)}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    )
                   )}
                 </section>
               );
+            }
 
             case 'scenarios':
               return (
@@ -702,4 +901,4 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
       </article>
     </section>
   );
-}
+});

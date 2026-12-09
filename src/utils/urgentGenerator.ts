@@ -19,6 +19,7 @@ import {
   synthesizeMissedSuggestions,
   synthesizePlainLanguageScenarios
 } from './agenticEngine';
+import { synthesizeDeepBrdArchitecture } from './deepBrdArchitect';
 import { createId, formatCode, futureIsoDate, todayIsoDate } from './id';
 import { defaultScreenTheme } from './imageAnalyzer';
 import { generateUiScreens } from './screenGenerator';
@@ -39,6 +40,19 @@ export interface UrgentBriefInput {
 }
 
 const DOMAIN_KEYWORDS: Array<{ templateId: string; keywords: string[] }> = [
+  {
+    templateId: 'vendor-verification',
+    keywords: [
+      'vendor verification',
+      'legal verification',
+      'technical verification',
+      'loan origination',
+      'circle rate',
+      'chain of title',
+      'sent back to vendor',
+      'verification workspace'
+    ]
+  },
   {
     templateId: 'credit-lending',
     keywords: ['credit', 'loan', 'underwrit', 'emi', 'bnpl', 'lending', 'bureau', 'repayment', 'exposure', 'kyc', 'aml', 'nbfc']
@@ -145,7 +159,13 @@ function deriveTitleFromNotes(notes: string): string | null {
     return explicitTitle.replace(/^(title|project|feature|initiative|subject)\s*:/i, '').trim();
   }
 
-  const first = lines[0].replace(/^urgent\s*[:-]?\s*/i, '').trim();
+  const genericHeading = /^(business requirement document|brd|product requirement document|prd|requirements?)$/i;
+  const candidate =
+    genericHeading.test(lines[0]) && lines.length > 1
+      ? lines[1]
+      : lines[0];
+
+  const first = candidate.replace(/^urgent\s*[:-]?\s*/i, '').trim();
   if (first.length <= 72) return first.replace(/[.!?]+$/, '');
   return `${first.slice(0, 68).trim()}...`;
 }
@@ -205,11 +225,19 @@ export function generateUrgentBrd(input: UrgentBriefInput): BrdDocument {
     return doc;
   }
 
-  // Parse raw lines from notes/email/meeting dump
+  // Parse raw lines from notes/email/meeting dump cleanly (ignoring raw markdown table chrome)
   const rawLines = trimmedNotes
     .split(/\r?\n|(?<=[.!?])\s+(?=[A-Z])/)
     .map((line) => cleanBullet(line))
-    .filter((line) => line.length >= 4);
+    .filter((line) => {
+      if (line.length < 4) return false;
+      if (line.startsWith('|')) return false;
+      if (/^\|?[\s:-]+\|/.test(line)) return false;
+      if (/^(business requirement document|brd|\d+(\.\d+)?\s+(scope|screen\s+\d|columns|static|verification report|roles|approve|cross-screen))/i.test(line)) {
+        return false;
+      }
+      return true;
+    });
 
   const extractedProblems: string[] = [];
   const extractedUrgency: string[] = [];
@@ -332,18 +360,22 @@ export function generateUrgentBrd(input: UrgentBriefInput): BrdDocument {
   }
 
   // Merge extracted intelligence cleanly into document
+  const isStructuredScreenSpec =
+    /\|[^|]+\|/.test(trimmedNotes) && /(screen\s*1|screen\s*2|scope of change)/i.test(trimmedNotes);
   if (extractedProblems.length > 0) {
     doc.executiveSummary.problemStatement = extractedProblems.join(' ');
-  } else {
-    doc.executiveSummary.problemStatement = `Teams need a faster, simpler, and error-free way to handle: ${trimmedNotes.slice(0, 260)}${trimmedNotes.length > 260 ? '...' : ''}`;
+  } else if (!isStructuredScreenSpec) {
+    doc.executiveSummary.problemStatement = `Teams need a clear, error-free, non-technical process for "${doc.metadata.title}" with transparent approvals, tracking, and full history.`;
   }
 
-  if (extractedFrs.length > 0) {
-    doc.functionalRequirements = extractedFrs;
-    doc.executiveSummary.proposedSolution = `Introduce ${doc.metadata.title} so users can ${extractedFrs
-      .slice(0, 3)
-      .map((f) => f.title.toLowerCase())
-      .join(', ')}${extractedFrs.length > 3 ? ` (along with ${extractedFrs.length - 3} supporting steps)` : ''}.`;
+  if (extractedFrs.length > 0 && !(resolvedTemplateId === 'vendor-verification' && isStructuredScreenSpec)) {
+    doc.functionalRequirements = extractedFrs.slice(0, 8);
+    if (!isStructuredScreenSpec) {
+      doc.executiveSummary.proposedSolution = `Introduce ${doc.metadata.title} so users can ${extractedFrs
+        .slice(0, 3)
+        .map((f) => f.title.toLowerCase())
+        .join(', ')}${extractedFrs.length > 3 ? ` (along with ${extractedFrs.length - 3} supporting steps)` : ''}.`;
+    }
   }
 
   if (extractedValue.length > 0) {
@@ -406,6 +438,20 @@ export function generateUrgentBrd(input: UrgentBriefInput): BrdDocument {
     doc.attachments,
     resolvedTheme
   );
+
+  const deepArch = synthesizeDeepBrdArchitecture(
+    doc.metadata.title,
+    trimmedNotes,
+    doc.functionalRequirements,
+    resolvedTemplateId,
+    resolvedPersonas
+  );
+  doc.workflowEngineRule = deepArch.workflowEngineRule;
+  doc.screenSpecs = deepArch.screenSpecs;
+  doc.roleColumnLabels = deepArch.roleColumnLabels;
+  doc.roleStatusMatrix = deepArch.roleStatusMatrix;
+  doc.syncAndAuditRules = deepArch.syncAndAuditRules;
+  doc.modifiedImprovements = deepArch.modifiedImprovements;
 
   doc.revisions = [
     {
