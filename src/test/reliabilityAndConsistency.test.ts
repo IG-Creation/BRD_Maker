@@ -114,6 +114,9 @@ describe('Repository reliability, domain adaptability & clean separation', () =>
       'Batch Status',
       'Date Range'
     ]);
+    expect(screen1?.filtersTable?.find((f) => f.filter === 'Batch Status')?.inputType).toBe(
+      'Dropdown selector'
+    );
     expect(screen1?.elementsTable.map((c) => c.element)).toContain('SKU Code');
     expect(screen1?.elementsTable.map((c) => c.element)).toContain('Available Qty');
     expect(screen1?.popupAndActionRules?.[0]?.systemReaction.toLowerCase()).toContain('barcode preview');

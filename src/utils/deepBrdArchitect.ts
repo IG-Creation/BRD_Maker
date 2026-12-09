@@ -320,11 +320,11 @@ function extractFiltersFromNotes(notes: string, subject: string): ScreenFilterSp
       const label = item.replace(/\([^)]+\)/g, '').trim();
       if (!label) continue;
       const lowerLabel = label.toLowerCase();
-      const inputType = /date|month|range|period|tat|sla/.test(lowerLabel)
+      const inputType = /\b(?:date|month|range|period|tat|sla)\b/.test(lowerLabel)
         ? 'Date range picker'
-        : parenMatch || /status|type|category|warehouse|branch|role|department|band|mode/.test(lowerLabel)
+        : parenMatch || /\b(?:status|type|category|warehouse|branch|role|department|band|mode)\b/.test(lowerLabel)
           ? 'Dropdown selector'
-          : /search|code|id|sku|name|phone|email|number/.test(lowerLabel)
+          : /\b(?:search|code|id|sku|name|phone|email|number)\b/.test(lowerLabel)
             ? 'Search / text filter'
             : 'Filter control';
       const defaultAndLogic = parenMatch
