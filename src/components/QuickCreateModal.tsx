@@ -1,5 +1,5 @@
 import { ChangeEvent, useState } from 'react';
-import { ImagePlus, Loader2, Sparkles, Trash2, X, Zap } from 'lucide-react';
+import { FileText, ImagePlus, Loader2, Sparkles, Trash2, X, Zap } from 'lucide-react';
 import { BRD_TEMPLATES } from '../data/templates';
 import {
   AiSettings,
@@ -12,6 +12,7 @@ import {
 } from '../types/brd';
 import { ALL_PERSONAS, PERSONA_META } from '../utils/agenticEngine';
 import { aiGenerateBrd } from '../utils/aiAssistant';
+import { parseRequirementDocument } from '../utils/docParser';
 import { analyzeUploadedReferenceImage } from '../utils/imageAnalyzer';
 import { processAndUploadAttachment } from '../utils/supabaseSync';
 import { generateUrgentBrd } from '../utils/urgentGenerator';
@@ -102,6 +103,28 @@ export function QuickCreateModal({
       } catch {
         onNotify('error', `Could not process "${file.name}".`);
       }
+    }
+    e.target.value = '';
+  };
+
+  const handleDocUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = await parseRequirementDocument(file);
+      setNotes((prev) =>
+        prev.trim() ? `${prev.trim()}\n\n${parsed.improvisedBrief}` : parsed.improvisedBrief
+      );
+      if (!title.trim()) {
+        const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+        if (cleanName) setTitle(cleanName);
+      }
+      onNotify(
+        'success',
+        `Loaded "${parsed.fileName}" (${parsed.lineCount} lines) & structured rules/examples automatically!`
+      );
+    } catch (err) {
+      onNotify('error', err instanceof Error ? err.message : `Could not read "${file.name}".`);
     }
     e.target.value = '';
   };
@@ -235,7 +258,7 @@ export function QuickCreateModal({
             </div>
 
             <div className="persona-bar mt-sm">
-              <span className="muted-text">Advisory Hats (AI thinks as every selected role):</span>
+              <span className="muted-text">Department Reviewers Included Automatically:</span>
               <div className="persona-chips">
                 {ALL_PERSONAS.map((role) => {
                   const meta = PERSONA_META[role];
@@ -284,8 +307,18 @@ export function QuickCreateModal({
 
             <div className="upload-strip mt-sm">
               <label className="btn btn-secondary btn-sm upload-btn">
+                <FileText size={14} />
+                <span>Upload Requirement Doc (.docx, .pdf, .txt, .md)</span>
+                <input
+                  type="file"
+                  accept=".txt,.md,.csv,.json,.html,.htm,.rtf,.docx,.pdf"
+                  hidden
+                  onChange={handleDocUpload}
+                />
+              </label>
+              <label className="btn btn-secondary btn-sm upload-btn">
                 <ImagePlus size={14} />
-                <span>Upload Reference Screen Image (Designs Upgraded High-Tech UI)</span>
+                <span>Upload Reference Screen Image</span>
                 <input type="file" accept="image/*" multiple hidden onChange={handleImageUpload} />
               </label>
               <label className="checkbox-inline">

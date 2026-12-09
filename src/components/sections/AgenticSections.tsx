@@ -104,16 +104,11 @@ export function ScenariosEditor({ doc, onChange, onNotify }: AgenticProps) {
         <div className="empty-state">No scenarios logged yet.</div>
       ) : (
         <div className="card-stack">
-          {doc.scenarios.map((sc) => (
-            <div key={sc.id} className="item-card">
+          {doc.scenarios.map((sc, idx) => (
+            <div key={sc.id} className="item-card card-accent-amber">
               <div className="item-card-header">
                 <div className="item-card-badges">
-                  <input
-                    type="text"
-                    className="code-input"
-                    value={sc.code}
-                    onChange={(e) => update(sc.id, { code: e.target.value })}
-                  />
+                  <span className="step-num-badge amber">Scenario #{idx + 1}</span>
                   <select
                     value={sc.category}
                     onChange={(e) =>

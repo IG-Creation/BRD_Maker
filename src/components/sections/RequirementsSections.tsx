@@ -1,9 +1,9 @@
+import { useState } from 'react';
 import {
   ArrowDown,
   ArrowRightLeft,
   ArrowUp,
   Copy,
-  Hash,
   Plus,
   Sparkles,
   Trash2,
@@ -21,8 +21,7 @@ import {
   demoteRequirementToOutOfScope,
   fillMissingAcceptanceCriteria,
   generateGivenWhenThen,
-  injectStandardNfrs,
-  renumberRequirementCodes
+  injectStandardNfrs
 } from '../../utils/brdModifiers';
 import { createId, formatCode } from '../../utils/id';
 
@@ -47,6 +46,7 @@ interface EditorProps {
 
 export function FunctionalRequirementsEditor({ doc, filterQuery, onChange, onNotify }: EditorProps) {
   const query = filterQuery.trim().toLowerCase();
+  const [showRefs, setShowRefs] = useState<Record<string, boolean>>({});
 
   const updateFr = (id: string, patch: Partial<FunctionalRequirement>) => {
     onChange((prev) => ({
@@ -129,24 +129,13 @@ export function FunctionalRequirementsEditor({ doc, filterQuery, onChange, onNot
               onNotify(
                 res.updatedCount > 0 ? 'success' : 'info',
                 res.updatedCount > 0
-                  ? `Generated Given/When/Then criteria for ${res.updatedCount} requirement(s).`
-                  : 'All requirements already have Acceptance Criteria.'
+                  ? `Added real-life examples for ${res.updatedCount} requirement(s).`
+                  : 'All requirements already have examples.'
               );
             }}
           >
             <Wand2 size={14} />
-            <span>Auto-Fill Missing ACs</span>
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => {
-              onChange((prev) => renumberRequirementCodes(prev));
-              onNotify('success', 'Renumbered FR, NFR, and Risk IDs sequentially.');
-            }}
-          >
-            <Hash size={14} />
-            <span>Renumber IDs</span>
+            <span>Auto-Fill Examples</span>
           </button>
         </div>
         <span className="muted-text">{doc.functionalRequirements.length} requirement(s)</span>
@@ -168,24 +157,10 @@ export function FunctionalRequirementsEditor({ doc, filterQuery, onChange, onNot
               return null;
             }
             return (
-              <div key={fr.id} className="item-card">
+              <div key={fr.id} className="item-card card-accent-indigo">
                 <div className="item-card-header">
                   <div className="item-card-badges">
-                    <input
-                      type="text"
-                      aria-label={`Requirement code ${fr.code}`}
-                      className="code-input"
-                      value={fr.code}
-                      onChange={(e) => updateFr(fr.id, { code: e.target.value })}
-                    />
-                    <input
-                      type="text"
-                      aria-label={`Module for ${fr.code}`}
-                      className="module-input"
-                      placeholder="Module"
-                      value={fr.module}
-                      onChange={(e) => updateFr(fr.id, { module: e.target.value })}
-                    />
+                    <span className="step-num-badge">Rule #{idx + 1}</span>
                     <select
                       aria-label={`Priority for ${fr.code}`}
                       className={`priority-select priority-${fr.priority.toLowerCase().replace(/[^a-z]/g, '-')}`}
@@ -213,6 +188,15 @@ export function FunctionalRequirementsEditor({ doc, filterQuery, onChange, onNot
                         </option>
                       ))}
                     </select>
+                    <button
+                      type="button"
+                      className="link-btn"
+                      onClick={() =>
+                        setShowRefs((prev) => ({ ...prev, [fr.id]: !prev[fr.id] }))
+                      }
+                    >
+                      {showRefs[fr.id] ? 'Hide Ref' : 'Optional Ref'}
+                    </button>
                   </div>
 
                   <div className="item-card-actions">
@@ -250,9 +234,9 @@ export function FunctionalRequirementsEditor({ doc, filterQuery, onChange, onNot
                       className="icon-btn"
                       onClick={() => {
                         onChange((prev) => demoteRequirementToOutOfScope(prev, fr.id));
-                        onNotify('info', `Moved ${fr.code} to Out-of-Scope.`);
+                        onNotify('info', `Moved "${fr.title || fr.code}" to Later Phase / Out-of-Scope.`);
                       }}
-                      title="Defer to Out-of-Scope"
+                      title="Move to Out-of-Scope"
                       aria-label={`Defer ${fr.code} to Out-of-Scope`}
                     >
                       <ArrowRightLeft size={13} />
@@ -269,28 +253,52 @@ export function FunctionalRequirementsEditor({ doc, filterQuery, onChange, onNot
                   </div>
                 </div>
 
+                {showRefs[fr.id] && (
+                  <div className="form-grid">
+                    <label className="field">
+                      <span>Internal Ref Code</span>
+                      <input
+                        type="text"
+                        aria-label={`Requirement code ${fr.code}`}
+                        value={fr.code}
+                        onChange={(e) => updateFr(fr.id, { code: e.target.value })}
+                      />
+                    </label>
+                    <label className="field">
+                      <span>Area / Team</span>
+                      <input
+                        type="text"
+                        aria-label={`Module for ${fr.code}`}
+                        placeholder="Area"
+                        value={fr.module}
+                        onChange={(e) => updateFr(fr.id, { module: e.target.value })}
+                      />
+                    </label>
+                  </div>
+                )}
+
                 <div className="form-grid">
                   <label className="field span-2">
-                    <span>Requirement Title</span>
+                    <span>What Happens? (Feature or Process Step)</span>
                     <input
                       type="text"
-                      placeholder="Short action-oriented requirement title"
+                      placeholder="Short clear name (e.g., Auto-check customer credit limit)"
                       value={fr.title}
                       onChange={(e) => updateFr(fr.id, { title: e.target.value })}
                     />
                   </label>
                   <label className="field span-2">
-                    <span>Detailed Description</span>
+                    <span>Business Logic &amp; Rules</span>
                     <textarea
                       rows={2}
-                      placeholder="What must the system do and for which actor?"
+                      placeholder="Explain in simple words how it works, any limits, checks, or exceptions..."
                       value={fr.description}
                       onChange={(e) => updateFr(fr.id, { description: e.target.value })}
                     />
                   </label>
                   <div className="field span-2">
                     <div className="field-header-inline">
-                      <span>Acceptance Criteria (Given / When / Then)</span>
+                      <span>Real-Life Example (When this happens -&gt; Result)</span>
                       <button
                         type="button"
                         className="link-btn"
@@ -299,12 +307,12 @@ export function FunctionalRequirementsEditor({ doc, filterQuery, onChange, onNot
                         }
                       >
                         <Sparkles size={12} />
-                        <span>Generate AC</span>
+                        <span>Write Example</span>
                       </button>
                     </div>
                     <textarea
                       rows={2}
-                      placeholder="Given ..., when ..., then ..."
+                      placeholder="For example: If a request is above $50,000, send it automatically to the Credit Head..."
                       value={fr.acceptanceCriteria}
                       onChange={(e) => updateFr(fr.id, { acceptanceCriteria: e.target.value })}
                     />
@@ -396,7 +404,7 @@ export function NonFunctionalRequirementsEditor({
         </div>
       ) : (
         <div className="card-stack">
-          {doc.nonFunctionalRequirements.map((nfr) => {
+          {doc.nonFunctionalRequirements.map((nfr, idx) => {
             if (
               query &&
               !`${nfr.code} ${nfr.category} ${nfr.requirement} ${nfr.targetMetric}`
@@ -406,16 +414,10 @@ export function NonFunctionalRequirementsEditor({
               return null;
             }
             return (
-              <div key={nfr.id} className="item-card">
+              <div key={nfr.id} className="item-card card-accent-teal">
               <div className="item-card-header">
                 <div className="item-card-badges">
-                  <input
-                    type="text"
-                    className="code-input"
-                    aria-label={`NFR code ${nfr.code}`}
-                    value={nfr.code}
-                    onChange={(e) => updateNfr(nfr.id, { code: e.target.value })}
-                  />
+                  <span className="step-num-badge teal">Standard #{idx + 1}</span>
                   <select
                     aria-label={`Category for ${nfr.code}`}
                     value={nfr.category}
@@ -454,19 +456,19 @@ export function NonFunctionalRequirementsEditor({
               </div>
               <div className="form-grid">
                 <label className="field span-2">
-                  <span>Requirement</span>
+                  <span>Standard / Expectation</span>
                   <input
                     type="text"
-                    placeholder="Non-functional quality requirement..."
+                    placeholder="Speed, safety, or reliability expectation in plain words..."
                     value={nfr.requirement}
                     onChange={(e) => updateNfr(nfr.id, { requirement: e.target.value })}
                   />
                 </label>
                 <label className="field span-2">
-                  <span>Target Metric / SLA</span>
+                  <span>Target Measure</span>
                   <input
                     type="text"
-                    placeholder="e.g., p95 < 300ms, 99.9% uptime, WCAG 2.1 AA"
+                    placeholder="e.g., Opens in under 1.5s, available 99.9% during work hours"
                     value={nfr.targetMetric}
                     onChange={(e) => updateNfr(nfr.id, { targetMetric: e.target.value })}
                   />

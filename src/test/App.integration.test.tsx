@@ -63,10 +63,10 @@ describe('BRD Maker End-to-End UI Workflows', () => {
 
     expect(screen.getByText(/5 requirement\(s\)/i)).toBeInTheDocument();
 
-    // Auto-fill missing ACs
-    await user.click(screen.getByRole('button', { name: /Auto-Fill Missing ACs/i }));
+    // Auto-fill missing examples
+    await user.click(screen.getByRole('button', { name: /Auto-Fill Examples/i }));
     expect(
-      screen.getByText(/Generated Given\/When\/Then criteria for 1 requirement\(s\)\./i)
+      screen.getByText(/Added real-life examples for 1 requirement\(s\)\./i)
     ).toBeInTheDocument();
 
     // Global Find & Replace via Quick Modify

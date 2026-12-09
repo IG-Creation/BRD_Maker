@@ -17,6 +17,11 @@ import {
 } from 'docx';
 import { BrdDocument, SectionId } from '../types/brd';
 import { buildDepartmentQuickChecks } from './departmentGuide';
+import {
+  buildVisualProcessSteps,
+  formatHumanExample,
+  formatImportanceLabel
+} from './humanizeBrd';
 
 const PRIMARY_HEX = '312E81';
 const SUBTLE_FILL = 'EEF2FF';
@@ -154,6 +159,17 @@ export function buildDocxDocument(doc: BrdDocument): Document {
     );
   }
 
+  const processSteps = buildVisualProcessSteps(doc);
+  if (processSteps.length > 0) {
+    children.push(
+      makeHeading('🔄 Step-by-Step Process Flow'),
+      makeStyledTable(
+        ['Step', 'Who Handles It', 'What Happens'],
+        processSteps.map((s) => [`${s.emoji} ${s.title}`, s.actor, s.description])
+      )
+    );
+  }
+
   for (const sectionId of doc.sectionOrder) {
     if (!enabled(sectionId)) continue;
 
@@ -243,52 +259,49 @@ export function buildDocxDocument(doc: BrdDocument): Document {
         break;
 
       case 'functionalRequirements':
-        children.push(makeHeading('7. Functional Requirements'));
+        children.push(makeHeading('7. How It Works: Rules, Logic & Real Examples'));
         if (doc.functionalRequirements.length > 0) {
           children.push(
             makeStyledTable(
-              ['ID', 'Module', 'Requirement', 'Priority', 'Acceptance Criteria', 'Status'],
-              doc.functionalRequirements.map((fr) => [
-                fr.code,
-                fr.module,
+              ['#', 'What Happens & Business Logic', 'Real-Life Example', 'Importance'],
+              doc.functionalRequirements.map((fr, idx) => [
+                String(idx + 1),
                 `${fr.title}\n${fr.description}`,
-                fr.priority,
-                fr.acceptanceCriteria,
-                fr.status
+                formatHumanExample(fr),
+                formatImportanceLabel(fr.priority)
               ])
             )
           );
         } else {
-          children.push(new Paragraph({ text: 'No functional requirements documented.' }));
+          children.push(new Paragraph({ text: 'No rules or logic added yet.' }));
         }
         break;
 
       case 'nonFunctionalRequirements':
-        children.push(makeHeading('8. Non-Functional Requirements'));
+        children.push(makeHeading('8. Speed, Safety & Reliability Standards'));
         if (doc.nonFunctionalRequirements.length > 0) {
           children.push(
             makeStyledTable(
-              ['ID', 'Category', 'Requirement', 'Target SLA / Metric', 'Priority'],
+              ['Focus Area', 'What We Promise', 'Target Measure', 'Importance'],
               doc.nonFunctionalRequirements.map((nfr) => [
-                nfr.code,
                 nfr.category,
                 nfr.requirement,
                 nfr.targetMetric,
-                nfr.priority
+                formatImportanceLabel(nfr.priority)
               ])
             )
           );
         } else {
-          children.push(new Paragraph({ text: 'No non-functional requirements documented.' }));
+          children.push(new Paragraph({ text: 'No service standards added yet.' }));
         }
         break;
 
       case 'assumptionsDependencies':
-        children.push(makeHeading('9. Assumptions, Constraints & Dependencies'));
+        children.push(makeHeading('9. Assumptions & Team Dependencies'));
         if (doc.assumptionsDependencies.length > 0) {
           children.push(
             makeStyledTable(
-              ['Type', 'Description', 'Owner', 'Impact'],
+              ['Type', 'Details', 'Owner', 'Impact'],
               doc.assumptionsDependencies.map((d) => [d.kind, d.description, d.owner, d.impact])
             )
           );
@@ -298,15 +311,13 @@ export function buildDocxDocument(doc: BrdDocument): Document {
         break;
 
       case 'scenarios':
-        children.push(makeHeading('8. 🔍 Scenarios & Edge Cases (Plain Language)'));
+        children.push(makeHeading('🔍 What-If Scenarios & Real Examples'));
         if (doc.scenarios.length > 0) {
           children.push(
             makeStyledTable(
-              ['ID', 'Category', 'Scenario', 'Trigger', 'Expected Behavior', 'Simple Summary'],
+              ['Scenario', 'When This Happens', 'What Happens Next', 'Why It Matters'],
               doc.scenarios.map((s) => [
-                s.code,
-                s.category,
-                s.title,
+                `${s.title} (${s.category})`,
                 s.trigger,
                 s.expectedBehavior,
                 s.nonTechSummary
@@ -319,13 +330,12 @@ export function buildDocxDocument(doc: BrdDocument): Document {
         break;
 
       case 'governance':
-        children.push(makeHeading('9. 🏛️ Ops, Policy, Credit & Compliance Rules'));
+        children.push(makeHeading('🏛️ Team Rules & Approval Checks'));
         if (doc.governanceRules.length > 0) {
           children.push(
             makeStyledTable(
-              ['Role', 'Rule', 'Plain-Language Policy', 'Exception Handling', 'SLA / Threshold'],
+              ['Rule', 'How It Works', 'If Exception Occurs', 'Timer / Limit'],
               doc.governanceRules.map((g) => [
-                g.role.toUpperCase(),
                 g.ruleTitle,
                 g.plainLanguageRule,
                 g.exceptionHandling,
@@ -334,7 +344,7 @@ export function buildDocxDocument(doc: BrdDocument): Document {
             )
           );
         } else {
-          children.push(new Paragraph({ text: 'No governance rules recorded.' }));
+          children.push(new Paragraph({ text: 'No team rules recorded.' }));
         }
         break;
 
@@ -401,8 +411,8 @@ export function buildDocxDocument(doc: BrdDocument): Document {
         if (doc.risks.length > 0) {
           children.push(
             makeStyledTable(
-              ['ID', 'Risk', 'Likelihood', 'Impact', 'Mitigation Strategy', 'Owner'],
-              doc.risks.map((r) => [r.code, r.description, r.likelihood, r.impact, r.mitigation, r.owner])
+              ['Potential Risk', 'Likelihood', 'Impact', 'How We Handle It', 'Owner'],
+              doc.risks.map((r) => [r.description, r.likelihood, r.impact, r.mitigation, r.owner])
             )
           );
         } else {

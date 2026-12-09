@@ -98,4 +98,17 @@ describe('BRD Maker Agentic Studio, 3 Modes, Interactive Screens & Supabase UI',
     ).toBeInTheDocument();
     expect(within(dialog).getByText(/First-Time Table Setup/i)).toBeInTheDocument();
   });
+
+  it('renders ID-free, Module-free human preview with Step-by-Step Process Flow, Real Examples & Upload Doc option', async () => {
+    render(<App />);
+
+    const bar = screen.getByLabelText('Agentic AI Product & UI/UX Architect');
+    expect(within(bar).getByText(/Upload Doc/i)).toBeInTheDocument();
+
+    const preview = screen.getByLabelText('Live Executive Document Preview');
+    expect(within(preview).getByText(/How the Process Works \(Step-by-Step Flow\)/i)).toBeInTheDocument();
+    expect(within(preview).getByText(/How It Works: Key Rules & Real Examples/i)).toBeInTheDocument();
+    expect(within(preview).queryByText('FR-001')).not.toBeInTheDocument();
+    expect(within(preview).queryByText('Module')).not.toBeInTheDocument();
+  });
 });

@@ -2,6 +2,7 @@ import { ChangeEvent, ClipboardEvent, DragEvent, useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
+  FileText,
   ImagePlus,
   LayoutDashboard,
   Sparkles,
@@ -17,6 +18,7 @@ import {
   SupabaseConfig,
   ViewMode
 } from '../types/brd';
+import { parseRequirementDocument } from '../utils/docParser';
 import { analyzeUploadedReferenceImage } from '../utils/imageAnalyzer';
 import { processAndUploadAttachment } from '../utils/supabaseSync';
 import { generateUrgentBrd } from '../utils/urgentGenerator';
@@ -30,11 +32,11 @@ interface ArchitectBarProps {
 }
 
 const THINKING_STEPS = [
-  '🔍 Reading requirement & analyzing visual screen layout...',
-  '🎯 Senior Product Head framing simple non-tech flows & edge cases...',
-  '🏛️ Ops, Policy, Credit & Compliance Heads verifying rules & gaps...',
-  '🎨 Senior UI/UX Designer building high-tech interactive screens...',
-  '🗜️ Master_Compressor (LLP1) packing workspace cleanly...'
+  '🔍 Reading your brief or uploaded doc & screen references...',
+  '🔄 Mapping simple step-by-step business flow & rules...',
+  '💡 Writing clear real-life examples, what-if scenarios & department checks...',
+  '🎨 Designing clean, interactive screens tailored to your flow...',
+  '🗜️ Master_Compressor (LLP1) saving cleanly...'
 ];
 
 export function ArchitectBar({
@@ -48,9 +50,40 @@ export function ArchitectBar({
   const [prompt, setPrompt] = useState('');
   const [depth, setDepth] = useState<BrdDepth>('main-only');
   const [attachments, setAttachments] = useState<RequirementAttachment[]>([]);
+  const [docBrief, setDocBrief] = useState<{ name: string; improvisedBrief: string; lineCount: number } | null>(null);
   const [analyzedTheme, setAnalyzedTheme] = useState<ScreenDesignTheme | undefined>(undefined);
   const [thinkingStep, setThinkingStep] = useState<number>(-1);
   const [dragActive, setDragActive] = useState(false);
+
+  const ingestRequirementDocs = async (files: File[]) => {
+    const docFiles = files.filter((f) => !f.type.startsWith('image/'));
+    if (docFiles.length === 0) return;
+    for (const file of docFiles) {
+      try {
+        const parsed = await parseRequirementDocument(file);
+        setDocBrief({
+          name: parsed.fileName,
+          improvisedBrief: parsed.improvisedBrief,
+          lineCount: parsed.lineCount
+        });
+        onNotify(
+          'success',
+          `Read "${parsed.fileName}" (${parsed.lineCount} line(s)) — ready to turn into a human BRD + screens!`
+        );
+      } catch (err) {
+        onNotify(
+          'error',
+          err instanceof Error ? err.message : `Could not read "${file.name}".`
+        );
+      }
+    }
+  };
+
+  const handleDocFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    void ingestRequirementDocs(files);
+    e.target.value = '';
+  };
 
   const ingestImageFiles = async (files: File[]) => {
     const imgFiles = files.filter((f) => f.type.startsWith('image/'));
@@ -102,10 +135,11 @@ export function ArchitectBar({
     setDragActive(false);
     const files = Array.from(e.dataTransfer?.files || []);
     void ingestImageFiles(files);
+    void ingestRequirementDocs(files);
   };
 
   const handleArchitect = async (openView: ViewMode) => {
-    if (!prompt.trim() && attachments.length === 0) {
+    if (!prompt.trim() && attachments.length === 0 && !docBrief) {
       onOpenAdvancedModal();
       return;
     }
@@ -116,8 +150,9 @@ export function ArchitectBar({
       setThinkingStep(i);
     }
 
+    const combinedNotes = [prompt.trim(), docBrief?.improvisedBrief].filter(Boolean).join('\n\n');
     const doc = generateUrgentBrd({
-      notes: prompt.trim() || `Clear workflow screens inspired by ${attachments[0]?.name || 'uploaded image'}`,
+      notes: combinedNotes || `Clear workflow screens inspired by ${attachments[0]?.name || 'uploaded image'}`,
       templateId: 'auto',
       depth,
       attachments,
@@ -128,11 +163,12 @@ export function ArchitectBar({
     setThinkingStep(-1);
     onCreateDoc(doc, openView);
     setPrompt('');
+    setDocBrief(null);
     setAttachments([]);
     setAnalyzedTheme(undefined);
     onNotify(
       'success',
-      `Prepared "${doc.metadata.title}" with ${doc.screens.length} clear screens & ${doc.suggestions.length} team review checks.`
+      `Prepared "${doc.metadata.title}" with ${doc.screens.length} interactive screens & real examples.`
     );
   };
 
@@ -220,12 +256,26 @@ export function ArchitectBar({
           onChange={(e) => setPrompt(e.target.value)}
           onPaste={handlePaste}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && (prompt.trim() || attachments.length > 0)) {
+            if (e.key === 'Enter' && (prompt.trim() || attachments.length > 0 || docBrief)) {
               e.preventDefault();
               void handleArchitect('split');
             }
           }}
         />
+
+        <label
+          className="btn btn-secondary btn-sm upload-btn"
+          title="Upload Word (.docx), PDF, TXT, or Markdown requirement document"
+        >
+          <FileText size={14} />
+          <span>Upload Doc</span>
+          <input
+            type="file"
+            accept=".txt,.md,.csv,.json,.html,.htm,.rtf,.docx,.pdf"
+            hidden
+            onChange={handleDocFileChange}
+          />
+        </label>
 
         <label
           className="btn btn-secondary btn-sm upload-btn"
@@ -264,8 +314,24 @@ export function ArchitectBar({
         </div>
       )}
 
-      {attachments.length > 0 && (
+      {(attachments.length > 0 || docBrief) && (
         <div className="thumb-row">
+          {docBrief && (
+            <div className="mini-thumb">
+              <FileText size={14} />
+              <span>
+                📄 Req Doc: {docBrief.name} ({docBrief.lineCount} lines • will improvise logic &amp; examples)
+              </span>
+              <button
+                type="button"
+                className="icon-btn danger"
+                aria-label={`Remove ${docBrief.name}`}
+                onClick={() => setDocBrief(null)}
+              >
+                <Trash2 size={12} />
+              </button>
+            </div>
+          )}
           {attachments.map((att) => (
             <div key={att.id} className="mini-thumb">
               <img src={att.dataUrl} alt={att.name} />

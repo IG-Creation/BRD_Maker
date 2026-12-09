@@ -1,5 +1,10 @@
 import { BrdDocument, SectionId } from '../types/brd';
 import { buildDepartmentQuickChecks } from '../utils/departmentGuide';
+import {
+  buildVisualProcessSteps,
+  formatHumanExample,
+  formatImportanceLabel
+} from '../utils/humanizeBrd';
 
 interface DocumentPreviewProps {
   doc: BrdDocument;
@@ -10,13 +15,13 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
   const enabled = (id: SectionId) => doc.enabledSections[id] !== false;
   const mustHaveCount = doc.functionalRequirements.filter((f) => f.priority === 'Must Have').length;
   const deptChecks = buildDepartmentQuickChecks(doc);
+  const processSteps = buildVisualProcessSteps(doc);
 
   return (
     <section className="preview-pane" aria-label="Live Executive Document Preview">
       <article className="doc-sheet">
         <header className="doc-banner">
           <div className="doc-banner-top">
-            <span className="doc-code">{doc.metadata.docCode}</span>
             <span className="doc-badge">{doc.metadata.status}</span>
             <span className="doc-version">Version {doc.metadata.version}</span>
             {(doc.depth === 'express' || doc.depth === 'one-pager') && (
@@ -25,6 +30,7 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
             {doc.depth === 'main-only' && (
               <span className="doc-badge express">⚡ Main Content Only</span>
             )}
+            <span className="doc-ref-quiet">{doc.metadata.docCode}</span>
           </div>
           <h1 className="doc-title">{doc.metadata.title || 'Untitled Business Requirements Document'}</h1>
           <div className="doc-submeta">
@@ -42,17 +48,17 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
             </span>
           </div>
           <div className="doc-kpi-strip">
-            <div>
-              <strong>{doc.functionalRequirements.length}</strong> Requirements ({mustHaveCount} Must)
+            <div className="kpi-chip kpi-grad-1">
+              <strong>{doc.functionalRequirements.length}</strong> Key Rules ({mustHaveCount} Must Do)
             </div>
-            <div>
-              <strong>{doc.objectives.length}</strong> KPIs
+            <div className="kpi-chip kpi-grad-2">
+              <strong>{doc.scenarios.length}</strong> What-If Scenarios
             </div>
-            <div>
-              <strong>{doc.risks.length}</strong> Risks
+            <div className="kpi-chip kpi-grad-3">
+              <strong>{doc.screens.length}</strong> Screen Mockups
             </div>
-            <div>
-              <strong>{doc.timeline.length}</strong> Milestones
+            <div className="kpi-chip kpi-grad-4">
+              <strong>{doc.risks.length}</strong> Backup Plans
             </div>
           </div>
         </header>
@@ -62,13 +68,31 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
             🤝 Department Quick-Check (What Each Team Should Verify Before Sign-Off)
           </div>
           <div className="dept-guide-grid">
-            {deptChecks.map((item) => (
-              <div key={item.department} className="dept-guide-card">
+            {deptChecks.map((item, idx) => (
+              <div key={item.department} className={`dept-guide-card dept-tone-${idx % 4}`}>
                 <div className="dept-guide-head">
                   <strong>{item.emoji} {item.department}</strong>
                   <span className="dept-guide-focus">{item.focusArea}</span>
                 </div>
                 <p>{item.whatToCheck}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="process-flow-box" aria-label="End-to-End Business Process Flow">
+          <div className="dept-guide-title">
+            🔄 How the Process Works (Step-by-Step Flow)
+          </div>
+          <div className="process-steps-grid">
+            {processSteps.map((st) => (
+              <div key={st.step} className={`process-step-card step-tone-${(st.step - 1) % 4}`}>
+                <div className="process-step-top">
+                  <span className="process-step-emoji">{st.emoji}</span>
+                  <span className="process-step-actor">{st.actor}</span>
+                </div>
+                <strong>{st.title}</strong>
+                <p>{st.description}</p>
               </div>
             ))}
           </div>
@@ -85,27 +109,25 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
                   className="doc-section"
                   onClick={() => onJumpToSection('metadata')}
                 >
-                  <h2>1. Document Control & Metadata</h2>
-                  <table className="doc-table">
-                    <tbody>
-                      <tr>
-                        <th>Document ID</th>
-                        <td>{doc.metadata.docCode}</td>
-                        <th>Department</th>
-                        <td>{doc.metadata.department || '—'}</td>
-                      </tr>
-                      <tr>
-                        <th>Owner / PM</th>
-                        <td>{doc.metadata.owner || '—'}</td>
-                        <th>Target Launch</th>
-                        <td>{doc.metadata.targetLaunchDate || 'TBD'}</td>
-                      </tr>
-                      <tr>
-                        <th>Tags</th>
-                        <td colSpan={3}>{doc.metadata.tags.join(', ') || 'None'}</td>
-                      </tr>
-                    </tbody>
-                  </table>
+                  <h2>1. Document Control &amp; Overview</h2>
+                  <div className="exec-grid">
+                    <div className="story-mini-card">
+                      <h4>Prepared By</h4>
+                      <p>{doc.metadata.owner || 'Product Team'}</p>
+                    </div>
+                    <div className="story-mini-card">
+                      <h4>Department</h4>
+                      <p>{doc.metadata.department || 'Cross-Functional'}</p>
+                    </div>
+                    <div className="story-mini-card">
+                      <h4>Target Launch</h4>
+                      <p>{doc.metadata.targetLaunchDate || 'TBD'}</p>
+                    </div>
+                    <div className="story-mini-card">
+                      <h4>Status &amp; Version</h4>
+                      <p>{doc.metadata.status} (v{doc.metadata.version})</p>
+                    </div>
+                  </div>
                 </section>
               );
 
@@ -118,21 +140,21 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
                 >
                   <h2>2. Executive Summary</h2>
                   <div className="exec-grid">
-                    <div>
-                      <h4>Problem Statement</h4>
+                    <div className="exec-card exec-tone-0">
+                      <h4>🚩 Why We Need This (Problem)</h4>
                       <p>{doc.executiveSummary.problemStatement || 'Not yet defined.'}</p>
                     </div>
-                    <div>
-                      <h4>Proposed Solution</h4>
+                    <div className="exec-card exec-tone-1">
+                      <h4>✨ What We Are Building (Solution)</h4>
                       <p>{doc.executiveSummary.proposedSolution || 'Not yet defined.'}</p>
                     </div>
-                    <div>
-                      <h4>Business Value</h4>
+                    <div className="exec-card exec-tone-2">
+                      <h4>📈 Expected Business Impact</h4>
                       <p>{doc.executiveSummary.businessValue || 'Not yet defined.'}</p>
                     </div>
                     {doc.executiveSummary.urgencyDriver && (
-                      <div>
-                        <h4>Urgency Driver</h4>
+                      <div className="exec-card exec-tone-3">
+                        <h4>⏰ Key Timing / Urgency</h4>
                         <p>{doc.executiveSummary.urgencyDriver}</p>
                       </div>
                     )}
@@ -300,37 +322,32 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
                   className="doc-section"
                   onClick={() => onJumpToSection('functionalRequirements')}
                 >
-                  <h2>7. Functional Requirements</h2>
+                  <h2>7. How It Works: Key Rules &amp; Real Examples</h2>
                   {doc.functionalRequirements.length === 0 ? (
-                    <p className="doc-empty">No functional requirements defined yet.</p>
+                    <p className="doc-empty">No business rules added yet.</p>
                   ) : (
-                    <table className="doc-table">
-                      <thead>
-                        <tr>
-                          <th>ID</th>
-                          <th>Module</th>
-                          <th>Requirement & Details</th>
-                          <th>Priority</th>
-                          <th>Acceptance Criteria</th>
-                          <th>Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {doc.functionalRequirements.map((fr) => (
-                          <tr key={fr.id}>
-                            <td className="mono">{fr.code}</td>
-                            <td>{fr.module}</td>
-                            <td>
-                              <strong>{fr.title}</strong>
-                              {fr.description && <div className="subtext">{fr.description}</div>}
-                            </td>
-                            <td>{fr.priority}</td>
-                            <td>{fr.acceptanceCriteria || '—'}</td>
-                            <td>{fr.status}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    <div className="story-cards-list">
+                      {doc.functionalRequirements.map((fr, idx) => (
+                        <div key={fr.id} className={`story-card story-tone-${idx % 4}`}>
+                          <div className="story-card-head">
+                            <span className="story-num">{idx + 1}</span>
+                            <strong>{fr.title || 'Core Rule'}</strong>
+                            <span className={`story-priority prio-${fr.priority.toLowerCase().replace(/[^a-z]/g, '-')}`}>
+                              {formatImportanceLabel(fr.priority)}
+                            </span>
+                          </div>
+                          {fr.description && (
+                            <p className="story-logic">
+                              <strong>How it works:</strong> {fr.description}
+                            </p>
+                          )}
+                          <div className="story-example">
+                            <span>💡</span>
+                            <span>{formatHumanExample(fr)}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </section>
               );
@@ -342,35 +359,29 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
                   className="doc-section"
                   onClick={() => onJumpToSection('scenarios')}
                 >
-                  <h2>🔍 Scenarios & Edge Cases (Plain Language)</h2>
+                  <h2>🔍 What-If Scenarios &amp; Real Examples</h2>
                   {doc.scenarios.length === 0 ? (
                     <p className="doc-empty">No scenarios added yet.</p>
                   ) : (
-                    <table className="doc-table">
-                      <thead>
-                        <tr>
-                          <th>ID</th>
-                          <th>Category</th>
-                          <th>Scenario & Trigger</th>
-                          <th>Expected Behavior</th>
-                          <th>Simple Summary</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {doc.scenarios.map((sc) => (
-                          <tr key={sc.id}>
-                            <td className="mono">{sc.code}</td>
-                            <td>{sc.category}</td>
-                            <td>
-                              <strong>{sc.title}</strong>
-                              <div className="subtext">{sc.trigger}</div>
-                            </td>
-                            <td>{sc.expectedBehavior}</td>
-                            <td>{sc.nonTechSummary}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    <div className="story-cards-grid">
+                      {doc.scenarios.map((sc, idx) => (
+                        <div key={sc.id} className={`scenario-card scenario-tone-${idx % 4}`}>
+                          <div className="scenario-card-head">
+                            <strong>{sc.title}</strong>
+                            <span className="dept-guide-focus">{sc.category}</span>
+                          </div>
+                          <div className="scenario-row">
+                            <span className="scenario-label">When:</span> {sc.trigger}
+                          </div>
+                          <div className="scenario-row">
+                            <span className="scenario-label">Result:</span> {sc.expectedBehavior}
+                          </div>
+                          <div className="scenario-takeaway">
+                            💬 {sc.nonTechSummary}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </section>
               );
@@ -382,34 +393,26 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
                   className="doc-section"
                   onClick={() => onJumpToSection('governance')}
                 >
-                  <h2>🏛️ Ops, Policy, Credit & Compliance Rules</h2>
+                  <h2>🏛️ Team Rules &amp; Approval Checks</h2>
                   {doc.governanceRules.length === 0 ? (
-                    <p className="doc-empty">No governance rules specified.</p>
+                    <p className="doc-empty">No team rules specified.</p>
                   ) : (
-                    <table className="doc-table">
-                      <thead>
-                        <tr>
-                          <th>Role</th>
-                          <th>Rule</th>
-                          <th>Plain-Language Policy</th>
-                          <th>Exception Handling</th>
-                          <th>SLA / Threshold</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {doc.governanceRules.map((g) => (
-                          <tr key={g.id}>
-                            <td>{g.role.toUpperCase()}</td>
-                            <td>
-                              <strong>{g.ruleTitle}</strong>
-                            </td>
-                            <td>{g.plainLanguageRule}</td>
-                            <td>{g.exceptionHandling}</td>
-                            <td>{g.slaOrThreshold}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    <div className="story-cards-grid">
+                      {doc.governanceRules.map((g, idx) => (
+                        <div key={g.id} className={`scenario-card scenario-tone-${(idx + 1) % 4}`}>
+                          <div className="scenario-card-head">
+                            <strong>{g.ruleTitle}</strong>
+                            <span className="dept-guide-focus">{g.slaOrThreshold}</span>
+                          </div>
+                          <div className="scenario-row">
+                            <span className="scenario-label">Rule:</span> {g.plainLanguageRule}
+                          </div>
+                          <div className="scenario-takeaway">
+                            🛡️ <strong>If exception occurs:</strong> {g.exceptionHandling}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </section>
               );
@@ -501,28 +504,26 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
                   className="doc-section"
                   onClick={() => onJumpToSection('nonFunctionalRequirements')}
                 >
-                  <h2>8. Non-Functional Requirements</h2>
+                  <h2>8. Speed, Safety &amp; Reliability Standards</h2>
                   {doc.nonFunctionalRequirements.length === 0 ? (
-                    <p className="doc-empty">No NFRs defined.</p>
+                    <p className="doc-empty">No service standards defined yet.</p>
                   ) : (
                     <table className="doc-table">
                       <thead>
                         <tr>
-                          <th>ID</th>
-                          <th>Category</th>
-                          <th>Requirement</th>
-                          <th>Target Metric</th>
-                          <th>Priority</th>
+                          <th>Focus Area</th>
+                          <th>What We Promise</th>
+                          <th>Target Measure</th>
+                          <th>Importance</th>
                         </tr>
                       </thead>
                       <tbody>
                         {doc.nonFunctionalRequirements.map((nfr) => (
                           <tr key={nfr.id}>
-                            <td className="mono">{nfr.code}</td>
-                            <td>{nfr.category}</td>
+                            <td><strong>{nfr.category}</strong></td>
                             <td>{nfr.requirement}</td>
                             <td>{nfr.targetMetric}</td>
-                            <td>{nfr.priority}</td>
+                            <td>{formatImportanceLabel(nfr.priority)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -580,17 +581,15 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
                     <table className="doc-table">
                       <thead>
                         <tr>
-                          <th>ID</th>
-                          <th>Risk</th>
-                          <th>L / I</th>
-                          <th>Mitigation Strategy</th>
+                          <th>Potential Risk</th>
+                          <th>Likelihood / Impact</th>
+                          <th>How We Prevent or Handle It</th>
                           <th>Owner</th>
                         </tr>
                       </thead>
                       <tbody>
                         {doc.risks.map((r) => (
                           <tr key={r.id}>
-                            <td className="mono">{r.code}</td>
                             <td>{r.description}</td>
                             <td>
                               {r.likelihood} / {r.impact}
