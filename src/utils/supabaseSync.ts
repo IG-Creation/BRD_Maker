@@ -9,15 +9,16 @@ import {
 import { createId } from './id';
 
 export const DEFAULT_SUPABASE_URL = 'https://hqvecofxuxujgboxposc.supabase.co';
+export const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_CvWZzHlJo_xXMOumx3l4gg_N4NhZaX3';
 
 const SUPABASE_CONFIG_KEY = 'brd_maker_v1_supabase';
 
 export const DEFAULT_SUPABASE_CONFIG: SupabaseConfig = {
   url: DEFAULT_SUPABASE_URL,
-  anonKey: '',
+  anonKey: DEFAULT_SUPABASE_ANON_KEY,
   workspaceId: 'brd-maker-default',
   bucketName: 'brd-assets',
-  autoSync: false
+  autoSync: true
 };
 
 export function loadSupabaseConfig(): SupabaseConfig {
@@ -27,10 +28,10 @@ export function loadSupabaseConfig(): SupabaseConfig {
     const parsed = JSON.parse(raw) as Partial<SupabaseConfig>;
     return {
       url: (parsed.url || DEFAULT_SUPABASE_URL).trim(),
-      anonKey: (parsed.anonKey || '').trim(),
+      anonKey: (parsed.anonKey || DEFAULT_SUPABASE_ANON_KEY).trim(),
       workspaceId: (parsed.workspaceId || 'brd-maker-default').trim(),
       bucketName: (parsed.bucketName || 'brd-assets').trim(),
-      autoSync: Boolean(parsed.autoSync)
+      autoSync: parsed.autoSync !== undefined ? Boolean(parsed.autoSync) : true
     };
   } catch {
     return { ...DEFAULT_SUPABASE_CONFIG };

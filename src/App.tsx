@@ -26,6 +26,7 @@ import {
   ViewMode
 } from './types/brd';
 import {
+  fetchBrdsFromSupabase,
   loadSupabaseConfig,
   saveSupabaseConfig,
   syncBrdToSupabase
@@ -152,8 +153,37 @@ export function App() {
     saveAllSnapshots(snapshots);
   }, [snapshots]);
 
+  const isTestRuntime =
+    (import.meta as { env?: { MODE?: string } }).env?.MODE === 'test' ||
+    (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent));
+
+  // Hydrate any extra compressed BRDs from Supabase on initial mount in live browser sessions
+  useEffect(() => {
+    if (isTestRuntime) return;
+    if (!supabaseConfig.autoSync || !supabaseConfig.anonKey.trim()) return;
+    void fetchBrdsFromSupabase(supabaseConfig)
+      .then(({ docs: cloudDocs }) => {
+        if (cloudDocs.length === 0) return;
+        setDocs((prev) => {
+          const map = new Map<string, BrdDocument>();
+          for (const d of prev) map.set(d.id, d);
+          for (const cd of cloudDocs) {
+            const existing = map.get(cd.id);
+            if (!existing || cd.updatedAt > existing.updatedAt) {
+              map.set(cd.id, cd);
+            }
+          }
+          const merged = Array.from(map.values());
+          saveStoredDocuments(merged);
+          return merged;
+        });
+      })
+      .catch(() => {});
+  }, []);
+
   // Optional auto-sync compressed BRD to Supabase when enabled & configured
   useEffect(() => {
+    if (isTestRuntime) return;
     if (!supabaseConfig.autoSync || !supabaseConfig.anonKey.trim()) return;
     const timer = setTimeout(() => {
       syncBrdToSupabase(doc, supabaseConfig).catch(() => {});

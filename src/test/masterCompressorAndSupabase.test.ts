@@ -11,6 +11,7 @@ import {
   inspectLlp1Container
 } from '../utils/masterCompressor';
 import {
+  DEFAULT_SUPABASE_ANON_KEY,
   DEFAULT_SUPABASE_URL,
   loadSupabaseConfig,
   saveSupabaseConfig,
@@ -64,12 +65,13 @@ describe('Master_Compressor (LLP1) & Supabase Integration', () => {
     expect(res.dataUrl).toContain('data:');
   });
 
-  it('defaults Supabase URL to user project and reports missing key / missing table diagnostics', async () => {
+  it('defaults Supabase URL & publishable key to user project and handles diagnostics', async () => {
     const cfg = loadSupabaseConfig();
     expect(cfg.url).toBe(DEFAULT_SUPABASE_URL);
-    expect(cfg.anonKey).toBe('');
+    expect(cfg.anonKey).toBe(DEFAULT_SUPABASE_ANON_KEY);
+    expect(cfg.autoSync).toBe(true);
 
-    const missingKeyRes = await testSupabaseConnection(cfg);
+    const missingKeyRes = await testSupabaseConnection({ ...cfg, anonKey: '' });
     expect(missingKeyRes.connected).toBe(false);
     expect(missingKeyRes.message).toContain('hqvecofxuxujgboxposc.supabase.co');
 
