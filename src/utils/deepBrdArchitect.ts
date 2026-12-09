@@ -270,19 +270,39 @@ function extractPipeTableFromNotes(lines: string[]): ScreenBlueprintElement[] {
   return elements;
 }
 
+function splitOutsideParens(text: string): string[] {
+  const normalized = text.replace(/\)\s+and\s+/gi, '), ').replace(/,\s*and\s+/gi, ', ').replace(/\s+and\s+/gi, ', ');
+  const parts: string[] = [];
+  let depth = 0;
+  let current = '';
+  for (const ch of normalized) {
+    if (ch === '(') depth += 1;
+    else if (ch === ')' && depth > 0) depth -= 1;
+    if (ch === ',' && depth === 0) {
+      if (current.trim()) parts.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  if (current.trim()) parts.push(current.trim());
+  return parts.map((p) => p.replace(/^(and|or)\s+/i, '').trim()).filter((p) => p.length > 1);
+}
+
 function extractIfThenFromNotes(notes: string): ScreenIfThenLogic[] {
   const results: ScreenIfThenLogic[] = [];
   const lines = notes
-    .split(/\r?\n|(?<=[.!?])\s+/)
-    .map((l) => l.replace(/^[-*•\d.)]+\s*/, '').trim())
+    .split(/\r?\n|;|(?<=[.!?])\s+/)
+    .map((l) => l.replace(/^[-*•\d.)]+\s*/, '').replace(/^logics?\s*:\s*/i, '').trim())
     .filter(Boolean);
 
   for (const line of lines) {
-    const match = line.match(/^(?:if|when)\s+(.+?)(?:,|->|then)\s*(.+)$/i);
-    if (match && match[1].length > 5 && match[2].length > 5) {
+    const match = line.match(/^(if|when|on\s+successful|on\s+clicking|once|unless)\s+(.+?)(?:,|->|then)\s*(.+)$/i);
+    if (match && match[2].length > 4 && match[3].length > 4) {
+      const lead = /^if$/i.test(match[1]) ? 'If' : match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase();
       results.push({
-        condition: `If ${match[1].trim()}`,
-        reaction: match[2].replace(/^then\s+/i, '').trim()
+        condition: `${lead} ${match[2].trim()}`,
+        reaction: match[3].replace(/^then\s+/i, '').trim()
       });
     }
     if (results.length >= 6) break;
@@ -292,6 +312,29 @@ function extractIfThenFromNotes(notes: string): ScreenIfThenLogic[] {
 
 function extractFiltersFromNotes(notes: string, subject: string): ScreenFilterSpec[] {
   const found: ScreenFilterSpec[] = [];
+  const filterMatch = notes.match(/\bfilters?\s*(?:for|by|include|:)\s*([^.!;\n]+)/i);
+  if (filterMatch && filterMatch[1]) {
+    const items = splitOutsideParens(filterMatch[1]).slice(0, 6);
+    for (const item of items) {
+      const parenMatch = item.match(/\(([^)]+)\)/);
+      const label = item.replace(/\([^)]+\)/g, '').trim();
+      if (!label) continue;
+      const lowerLabel = label.toLowerCase();
+      const inputType = /date|month|range|period|tat|sla/.test(lowerLabel)
+        ? 'Date range picker'
+        : parenMatch || /status|type|category|warehouse|branch|role|department|band|mode/.test(lowerLabel)
+          ? 'Dropdown selector'
+          : /search|code|id|sku|name|phone|email|number/.test(lowerLabel)
+            ? 'Search / text filter'
+            : 'Filter control';
+      const defaultAndLogic = parenMatch
+        ? `Default: All. Options: ${parenMatch[1].trim()}. Updating "${label}" refreshes the table immediately.`
+        : `Default: All. Selecting or entering "${label}" filters matching "${subject}" rows live without losing context.`;
+      found.push({ filter: label, inputType, defaultAndLogic });
+    }
+  }
+  if (found.length > 0) return found;
+
   const lower = notes.toLowerCase();
   if (/search/.test(lower)) {
     found.push({
@@ -315,13 +358,92 @@ function extractFiltersFromNotes(notes: string, subject: string): ScreenFilterSp
   return found;
 }
 
+function extractProseTableElements(notes: string): ScreenBlueprintElement[] {
+  const pipeRows = extractPipeTableFromNotes(notes.split(/\r?\n/));
+  if (pipeRows.length > 0) return pipeRows;
+
+  const sentences = notes.split(/\r?\n|;|(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+  let extractedRaw = '';
+  for (const sentence of sentences) {
+    const tableMatch = sentence.match(
+      /\b(?:table|grid|list|columns?|fields?|queue\s+(?:showing|with|columns?|fields?|displays?))\s*(?:showing|with|having|contains?|includes?|are|:)\s*([^.!;\n]+)/i
+    );
+    if (tableMatch && tableMatch[1] && !/^\s*filters?\s+/i.test(tableMatch[1])) {
+      extractedRaw = tableMatch[1];
+      break;
+    }
+  }
+  if (!extractedRaw) return [];
+
+  return splitOutsideParens(extractedRaw)
+    .slice(0, 8)
+    .map((rawCol) => {
+      const col = rawCol.trim();
+      const lower = col.toLowerCase();
+      if (/eye|preview/.test(lower)) {
+        return {
+          element: col,
+          type: 'Eye icon popup trigger',
+          logic: 'Opens quick read-only details popup on the same screen without leaving the table.'
+        };
+      }
+      if (/status|stage|state/.test(lower)) {
+        return {
+          element: col,
+          type: 'Read-only status badge',
+          logic: 'Mirrors live record status synced directly with action popups and Screen 2.'
+        };
+      }
+      if (/qty|quantity|amount|balance|count|total|limit/.test(lower)) {
+        return {
+          element: col,
+          type: 'Numeric / Quantity',
+          logic: `Shows live "${col}" and recalculates immediately after approved updates.`
+        };
+      }
+      if (/sku|code|id|number|ref/.test(lower)) {
+        return {
+          element: col,
+          type: 'Identifier column',
+          logic: `Displays unique "${col}" for search, sorting, and row-level drilldown.`
+        };
+      }
+      return {
+        element: col,
+        type: 'Table column',
+        logic: `Shows "${col}" clearly in the queue table pulled from master/intake data.`
+      };
+    });
+}
+
+function extractProsePopups(notes: string): ScreenPopupActionSpec[] {
+  const found: ScreenPopupActionSpec[] = [];
+  const sentences = notes.split(/\r?\n|;|(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+  for (const sentence of sentences) {
+    if (/^\s*(?:table|columns?|filters?)\b/i.test(sentence)) continue;
+    if (/(?:popup|pop-?up|modal|drawer)|(?:clicking|click|tap)\s+[^.]*?\beye\b/i.test(sentence)) {
+      const opensMatch = sentence.match(/(?:opens?|shows?|displays?)\s+(?:a\s+)?(?:popup|pop-?up|modal|drawer)?\s*(?:with|showing|for)?\s*(.+)/i);
+      const detail = opensMatch?.[1]?.replace(/[.!?]+$/, '').trim() || sentence;
+      found.push({
+        trigger: /eye/i.test(sentence) ? 'Click Eye View Icon on Row' : 'Click Row Detail / Popup Trigger',
+        opensOrAction: 'Detail Popup / Modal Overlay',
+        systemReaction: `Displays ${detail} without leaving the current screen or clearing active filters.`
+      });
+    }
+    if (found.length >= 3) break;
+  }
+  return found;
+}
+
 function inferSubjectNoun(title: string, notes: string): string {
   const cleaned = (title || '')
     .replace(/^(business requirement document|brd|prd|new initiative)\s*/i, '')
-    .trim();
-  if (cleaned && cleaned.length <= 48) return cleaned;
-  const firstLine = notes.split(/\r?\n/)[0]?.trim() || 'Workflow';
-  return firstLine.slice(0, 42);
+    .split(/[:.;]\s+|\s+[—-]\s+/)[0]
+    ?.trim();
+  if (cleaned && cleaned.length >= 4 && cleaned.length <= 48) return cleaned;
+  const firstClause = (notes.split(/\r?\n|[:.;]\s+/)[0] || 'Workflow').trim();
+  if (firstClause.length <= 44) return firstClause;
+  return firstClause.slice(0, 44).replace(/\s+\S*$/, '').trim() || 'Workflow';
 }
 
 function selectRecommendedSections(notes: string, depth: string): SectionId[] {
@@ -676,7 +798,8 @@ export function synthesizeDeepBrdArchitecture(
 
   // Adaptive Custom Screen-by-Screen Synthesis for ANY domain/requirement typed or uploaded
   const subject = inferSubjectNoun(title, notes);
-  const customElements = extractPipeTableFromNotes(notes.split(/\r?\n/));
+  const customElements = extractProseTableElements(notes);
+  const customPopups = extractProsePopups(notes);
   const customIfThen = extractIfThenFromNotes(notes);
   const customFilters = extractFiltersFromNotes(notes, subject);
   const visualHint = screenTheme?.inspiredByAttachmentName
@@ -716,18 +839,28 @@ export function synthesizeDeepBrdArchitecture(
     purpose: `Lets teams filter, search, preview key details via Eye popup, and launch action screens in one click.`,
     filtersTable: customFilters,
     elementsTable: screen1Cols,
-    popupAndActionRules: [
-      {
-        trigger: 'Click Eye Icon on Row',
-        opensOrAction: 'Lightweight Read-Only Summary Popup',
-        systemReaction: 'Displays requester details, remarks history, and timestamp without losing current filters.'
-      },
-      {
-        trigger: 'Click "+ Create New" or Row Action ("Review & Approve" / "View")',
-        opensOrAction: 'Opens Screen 2 Workspace',
-        systemReaction: 'Loads full details for that item (or opens blank guided form on "+ Create New").'
-      }
-    ],
+    popupAndActionRules:
+      customPopups.length > 0
+        ? [
+            ...customPopups,
+            {
+              trigger: 'Click "+ Create New" or Row Action ("Review & Approve" / "View")',
+              opensOrAction: 'Opens Screen 2 Workspace',
+              systemReaction: 'Loads full details for that item (or opens blank guided form on "+ Create New").'
+            }
+          ]
+        : [
+            {
+              trigger: 'Click Eye Icon on Row',
+              opensOrAction: 'Lightweight Read-Only Summary Popup',
+              systemReaction: 'Displays requester details, remarks history, and timestamp without losing current filters.'
+            },
+            {
+              trigger: 'Click "+ Create New" or Row Action ("Review & Approve" / "View")',
+              opensOrAction: 'Opens Screen 2 Workspace',
+              systemReaction: 'Loads full details for that item (or opens blank guided form on "+ Create New").'
+            }
+          ],
     ifThenLogics:
       customIfThen.length > 0
         ? customIfThen

@@ -97,6 +97,30 @@ describe('Repository reliability, domain adaptability & clean separation', () =>
     );
   });
 
+  it('parses custom prose filters, table columns, eye-view popups, and if-then logics cleanly', () => {
+    const brief =
+      'Inventory Stock Dispatch Queue: Filters for Warehouse Code, Batch Status (Pending, Dispatched, Hold) and Date Range. Table showing SKU Code, Product Name, Available Qty, Reserved Qty, Status, and Eye View icon. Clicking Eye View opens a popup with batch serial numbers and barcode preview. Logics: If user clicks Dispatch without entering Vehicle Number or when Qty exceeds Available Qty, block submission and show inline error; on successful Dispatch, auto-deduct Available Qty and write a timeline log.';
+    const doc = generateUrgentBrd({
+      notes: brief,
+      templateId: 'auto',
+      depth: 'main-only'
+    });
+
+    expect(doc.metadata.title).toBe('Inventory Stock Dispatch Queue');
+    const screen1 = doc.screenSpecs?.[0];
+    expect(screen1).toBeDefined();
+    expect(screen1?.filtersTable?.map((f) => f.filter)).toEqual([
+      'Warehouse Code',
+      'Batch Status',
+      'Date Range'
+    ]);
+    expect(screen1?.elementsTable.map((c) => c.element)).toContain('SKU Code');
+    expect(screen1?.elementsTable.map((c) => c.element)).toContain('Available Qty');
+    expect(screen1?.popupAndActionRules?.[0]?.systemReaction.toLowerCase()).toContain('barcode preview');
+    expect(screen1?.ifThenLogics?.length).toBeGreaterThanOrEqual(2);
+    expect(screen1?.ifThenLogics?.map((r) => r.reaction).join(' ')).toContain('auto-deduct Available Qty');
+  });
+
   it('recovers safely from corrupted localStorage JSON without crashing', () => {
     localStorage.setItem('brd_maker_pro_v1_docs', '{not valid json!!!');
     const docs = loadStoredDocuments();

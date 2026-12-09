@@ -166,8 +166,15 @@ function deriveTitleFromNotes(notes: string): string | null {
       : lines[0];
 
   const first = candidate.replace(/^urgent\s*[:-]?\s*/i, '').trim();
-  if (first.length <= 72) return first.replace(/[.!?]+$/, '');
-  return `${first.slice(0, 68).trim()}...`;
+  if (first.length <= 72 && !/:\s*(filters?|table|logics?|queue)\b/i.test(first)) {
+    return first.replace(/[.!?]+$/, '');
+  }
+  const cleanClause = first.split(/[:.;]\s+/)[0]?.trim() || first;
+  if (cleanClause.length >= 8 && cleanClause.length <= 72) {
+    return cleanClause.replace(/[.!?]+$/, '');
+  }
+  const trimmedAtWord = first.slice(0, 68).replace(/\s+\S*$/, '').trim();
+  return trimmedAtWord || first.slice(0, 68).trim();
 }
 
 export function generateUrgentBrd(input: UrgentBriefInput): BrdDocument {
