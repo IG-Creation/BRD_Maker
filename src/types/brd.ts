@@ -285,6 +285,23 @@ export interface ScreenBlueprintElement {
   logic: string;
 }
 
+export interface ScreenFilterSpec {
+  filter: string;
+  inputType: string;
+  defaultAndLogic: string;
+}
+
+export interface ScreenPopupActionSpec {
+  trigger: string;
+  opensOrAction: string;
+  systemReaction: string;
+}
+
+export interface ScreenIfThenLogic {
+  condition: string;
+  reaction: string;
+}
+
 export interface ScreenFieldItem {
   label: string;
   inputType: string;
@@ -311,9 +328,12 @@ export interface ScreenBlueprintSpec {
   purpose: string;
   existingNote?: string;
   staticSections?: ScreenStaticSection[];
+  filtersTable?: ScreenFilterSpec[];
   elementsTable: ScreenBlueprintElement[];
+  popupAndActionRules?: ScreenPopupActionSpec[];
   editabilityRules?: Array<{ rule: string; detail: string }>;
   fieldGroups?: ScreenFieldGroup[];
+  ifThenLogics?: ScreenIfThenLogic[];
   actionAndTimelineRules?: string[];
 }
 
@@ -354,6 +374,8 @@ export interface BrdDocument {
   approvals: ApprovalEntry[];
   revisions: RevisionEntry[];
   workflowEngineRule?: string;
+  coreLogics?: string[];
+  recommendedPreviewSections?: SectionId[];
   screenSpecs?: ScreenBlueprintSpec[];
   roleColumnLabels?: { actor1: string; actor2: string; actor3: string };
   roleStatusMatrix?: RoleStatusMatrixRow[];
@@ -413,7 +435,7 @@ export interface BrdTemplate {
   }) => BrdDocument;
 }
 
-export type ViewMode = 'editor' | 'split' | 'preview' | 'screens';
+export type ViewMode = 'editor' | 'split' | 'preview' | 'insights' | 'screens';
 
 export interface HealthIssue {
   id: string;

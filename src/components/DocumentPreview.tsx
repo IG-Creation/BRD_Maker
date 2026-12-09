@@ -1,22 +1,39 @@
-import { memo, useMemo } from 'react';
+import { memo } from 'react';
 import { BrdDocument, SectionId } from '../types/brd';
-import { buildDepartmentQuickChecks } from '../utils/departmentGuide';
-import {
-  buildVisualProcessSteps,
-  formatHumanExample,
-  formatImportanceLabel
-} from '../utils/humanizeBrd';
+import { formatHumanExample, formatImportanceLabel } from '../utils/humanizeBrd';
 
 interface DocumentPreviewProps {
   doc: BrdDocument;
   onJumpToSection: (section: SectionId) => void;
+  onOpenInsights?: () => void;
 }
 
-export const DocumentPreview = memo(function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) {
-  const enabled = (id: SectionId) => doc.enabledSections[id] !== false;
-  const mustHaveCount = doc.functionalRequirements.filter((f) => f.priority === 'Must Have').length;
-  const deptChecks = useMemo(() => buildDepartmentQuickChecks(doc), [doc]);
-  const processSteps = useMemo(() => buildVisualProcessSteps(doc), [doc]);
+const EXCLUDED_FROM_CLEAN_BRD = new Set<SectionId>([
+  'scenarios',
+  'suggestions',
+  'governance',
+  'screens'
+]);
+
+export const DocumentPreview = memo(function DocumentPreview({
+  doc,
+  onJumpToSection,
+  onOpenInsights
+}: DocumentPreviewProps) {
+  const isMainOnly = doc.depth === 'main-only';
+  const recommendedSet =
+    doc.recommendedPreviewSections && doc.recommendedPreviewSections.length > 0
+      ? new Set<SectionId>(doc.recommendedPreviewSections)
+      : null;
+
+  const enabled = (id: SectionId) => {
+    if (EXCLUDED_FROM_CLEAN_BRD.has(id)) return false;
+    if (doc.enabledSections[id] === false) return false;
+    if (isMainOnly && recommendedSet && !recommendedSet.has(id)) {
+      return false;
+    }
+    return true;
+  };
 
   return (
     <section className="preview-pane" aria-label="Live Executive Document Preview">
@@ -31,6 +48,15 @@ export const DocumentPreview = memo(function DocumentPreview({ doc, onJumpToSect
             {doc.depth === 'main-only' && (
               <span className="doc-badge express">⚡ Main Content Only</span>
             )}
+            {onOpenInsights && (doc.scenarios.length > 0 || doc.suggestions.length > 0) && (
+              <button
+                type="button"
+                className="link-btn insights-jump-pill"
+                onClick={onOpenInsights}
+              >
+                🧪 Scenarios ({doc.scenarios.length}) &amp; Ideas ({doc.suggestions.length}) — View Separately →
+              </button>
+            )}
             <span className="doc-ref-quiet">{doc.metadata.docCode}</span>
           </div>
           <h1 className="doc-title">{doc.metadata.title || 'Untitled Business Requirements Document'}</h1>
@@ -42,62 +68,13 @@ export const DocumentPreview = memo(function DocumentPreview({ doc, onJumpToSect
               <strong>Owner:</strong> {doc.metadata.owner || '—'}
             </span>
             <span>
-              <strong>Launch Target:</strong> {doc.metadata.targetLaunchDate || 'TBD'}
+              <strong>Target:</strong> {doc.metadata.targetLaunchDate || 'TBD'}
             </span>
             <span>
               <strong>Updated:</strong> {doc.metadata.lastUpdated}
             </span>
           </div>
-          <div className="doc-kpi-strip">
-            <div className="kpi-chip kpi-grad-1">
-              <strong>{doc.functionalRequirements.length}</strong> Key Rules ({mustHaveCount} Must Do)
-            </div>
-            <div className="kpi-chip kpi-grad-2">
-              <strong>{doc.scenarios.length}</strong> What-If Scenarios
-            </div>
-            <div className="kpi-chip kpi-grad-3">
-              <strong>{doc.screens.length}</strong> Screen Mockups
-            </div>
-            <div className="kpi-chip kpi-grad-4">
-              <strong>{doc.risks.length}</strong> Backup Plans
-            </div>
-          </div>
         </header>
-
-        <section className="dept-guide-box" aria-label="Department Quick-Check Before Approval">
-          <div className="dept-guide-title">
-            🤝 Department Quick-Check (What Each Team Should Verify Before Sign-Off)
-          </div>
-          <div className="dept-guide-grid">
-            {deptChecks.map((item, idx) => (
-              <div key={item.department} className={`dept-guide-card dept-tone-${idx % 4}`}>
-                <div className="dept-guide-head">
-                  <strong>{item.emoji} {item.department}</strong>
-                  <span className="dept-guide-focus">{item.focusArea}</span>
-                </div>
-                <p>{item.whatToCheck}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="process-flow-box" aria-label="End-to-End Business Process Flow">
-          <div className="dept-guide-title">
-            🔄 How the Process Works (Step-by-Step Flow)
-          </div>
-          <div className="process-steps-grid">
-            {processSteps.map((st) => (
-              <div key={st.step} className={`process-step-card step-tone-${(st.step - 1) % 4}`}>
-                <div className="process-step-top">
-                  <span className="process-step-emoji">{st.emoji}</span>
-                  <span className="process-step-actor">{st.actor}</span>
-                </div>
-                <strong>{st.title}</strong>
-                <p>{st.description}</p>
-              </div>
-            ))}
-          </div>
-        </section>
 
         {doc.sectionOrder.map((sectionId) => {
           if (!enabled(sectionId)) return null;
@@ -319,45 +296,29 @@ export const DocumentPreview = memo(function DocumentPreview({ doc, onJumpToSect
             case 'functionalRequirements': {
               const hasScreenSpecs = Boolean(doc.screenSpecs && doc.screenSpecs.length > 0);
               const isOnePager = doc.depth === 'one-pager' || doc.depth === 'express';
+              const showStoryFallback = !hasScreenSpecs || doc.depth === 'full';
               return (
                 <section
                   key={sectionId}
                   className="doc-section"
                   onClick={() => onJumpToSection('functionalRequirements')}
                 >
-                  <h2>7. How It Works: Screens, Rules &amp; Real Examples</h2>
+                  <h2>Core Business Logics &amp; Screen-by-Screen Specification</h2>
+
+                  {doc.coreLogics && doc.coreLogics.length > 0 && (
+                    <div className="core-logics-box">
+                      <strong>⚡ Overall Logics &amp; Workflow Principles</strong>
+                      {doc.workflowEngineRule && <p className="subtext">{doc.workflowEngineRule}</p>}
+                      <ul className="spec-bullets">
+                        {doc.coreLogics.map((logic, idx) => (
+                          <li key={idx}>{logic}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
 
                   {hasScreenSpecs && (
                     <div className="deep-spec-wrap">
-                      {doc.modifiedImprovements && doc.modifiedImprovements.length > 0 && !isOnePager && (
-                        <div className="improvements-box">
-                          <strong>✨ Built-In Improvements &amp; Edge-Case Safeguards</strong>
-                          <ul>
-                            {doc.modifiedImprovements.map((imp, idx) => (
-                              <li key={idx}>{imp}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-
-                      <div className="screen-scope-strip">
-                        <div className="screen-scope-head">
-                          <strong>🧭 Scope of Change Across Screens</strong>
-                          {doc.workflowEngineRule && <p>{doc.workflowEngineRule}</p>}
-                        </div>
-                        <div className="screen-scope-chips">
-                          {doc.screenSpecs!.map((sp) => (
-                            <div key={sp.id} className="scope-chip-card">
-                              <span className={`spec-kind-badge ${sp.changeKind === 'Modify' ? 'kind-modify' : 'kind-new'}`}>
-                                {sp.screenNumber}
-                              </span>
-                              <strong>{sp.title}</strong>
-                              <span className="subtext">{sp.purpose}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
                       {!isOnePager &&
                         doc.screenSpecs!.map((sp, sIdx) => (
                           <div key={sp.id} className={`screen-spec-card spec-tone-${sIdx % 3}`}>
@@ -389,30 +350,81 @@ export const DocumentPreview = memo(function DocumentPreview({ doc, onJumpToSect
                               </div>
                             )}
 
-                            {sp.elementsTable.length > 0 && (
-                              <table className="doc-table mt-xs">
-                                <thead>
-                                  <tr>
-                                    <th>Element / Column</th>
-                                    <th>Type</th>
-                                    <th>Simple Business Logic</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {sp.elementsTable.map((row, rIdx) => (
-                                    <tr key={rIdx}>
-                                      <td><strong>{row.element}</strong></td>
-                                      <td>{row.type}</td>
-                                      <td>{row.logic}</td>
+                            {sp.filtersTable && sp.filtersTable.length > 0 && (
+                              <div className="spec-subblock">
+                                <strong>🔍 Filters &amp; Search Controls</strong>
+                                <table className="doc-table">
+                                  <thead>
+                                    <tr>
+                                      <th>Filter</th>
+                                      <th>Type</th>
+                                      <th>Filter Logic &amp; Behavior</th>
                                     </tr>
-                                  ))}
-                                </tbody>
-                              </table>
+                                  </thead>
+                                  <tbody>
+                                    {sp.filtersTable.map((flt, fIdx) => (
+                                      <tr key={fIdx}>
+                                        <td><strong>{flt.filter}</strong></td>
+                                        <td>{flt.inputType}</td>
+                                        <td>{flt.defaultAndLogic}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            )}
+
+                            {sp.elementsTable.length > 0 && (
+                              <div className="spec-subblock">
+                                <strong>📋 Table Columns &amp; Screen Elements</strong>
+                                <table className="doc-table">
+                                  <thead>
+                                    <tr>
+                                      <th>Element / Column</th>
+                                      <th>Type</th>
+                                      <th>Display &amp; Business Logic</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {sp.elementsTable.map((row, rIdx) => (
+                                      <tr key={rIdx}>
+                                        <td><strong>{row.element}</strong></td>
+                                        <td>{row.type}</td>
+                                        <td>{row.logic}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            )}
+
+                            {sp.popupAndActionRules && sp.popupAndActionRules.length > 0 && (
+                              <div className="spec-subblock">
+                                <strong>👁️ Eye View, Popups &amp; Action Buttons</strong>
+                                <table className="doc-table">
+                                  <thead>
+                                    <tr>
+                                      <th>Trigger / Button</th>
+                                      <th>Popup / Target Opened</th>
+                                      <th>System Reaction &amp; Rules</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {sp.popupAndActionRules.map((pa, pIdx) => (
+                                      <tr key={pIdx}>
+                                        <td><strong>{pa.trigger}</strong></td>
+                                        <td>{pa.opensOrAction}</td>
+                                        <td>{pa.systemReaction}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
                             )}
 
                             {sp.editabilityRules && sp.editabilityRules.length > 0 && (
                               <div className="spec-subblock">
-                                <strong>Form Editability &amp; Rework Rules</strong>
+                                <strong>📝 Form Editability &amp; Rework Rules</strong>
                                 <table className="doc-table">
                                   <thead>
                                     <tr>
@@ -442,7 +454,7 @@ export const DocumentPreview = memo(function DocumentPreview({ doc, onJumpToSect
                                         <tr>
                                           <th>Field</th>
                                           <th>Input Type</th>
-                                          <th>Simple Rules &amp; Options</th>
+                                          <th>Rules &amp; Options</th>
                                         </tr>
                                       </thead>
                                       <tbody>
@@ -465,14 +477,25 @@ export const DocumentPreview = memo(function DocumentPreview({ doc, onJumpToSect
                               </div>
                             )}
 
-                            {sp.actionAndTimelineRules && sp.actionAndTimelineRules.length > 0 && (
+                            {sp.ifThenLogics && sp.ifThenLogics.length > 0 && (
                               <div className="spec-subblock">
-                                <strong>Decision Actions &amp; Timeline History</strong>
-                                <ul className="spec-bullets">
-                                  {sp.actionAndTimelineRules.map((rule, rIdx) => (
-                                    <li key={rIdx}>{rule}</li>
-                                  ))}
-                                </ul>
+                                <strong>⚡ Conditional Interactions (If User Does This → System Reacts)</strong>
+                                <table className="doc-table">
+                                  <thead>
+                                    <tr>
+                                      <th>When / Condition</th>
+                                      <th>System Reaction &amp; Screen Behavior</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {sp.ifThenLogics.map((it, iIdx) => (
+                                      <tr key={iIdx}>
+                                        <td><strong>{it.condition}</strong></td>
+                                        <td>{it.reaction}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
                               </div>
                             )}
                           </div>
@@ -508,7 +531,7 @@ export const DocumentPreview = memo(function DocumentPreview({ doc, onJumpToSect
 
                       {doc.syncAndAuditRules && doc.syncAndAuditRules.length > 0 && !isOnePager && (
                         <div className="sync-rule-banner">
-                          <strong>🔄 Cross-Screen Sync &amp; Safety Rules (Critical)</strong>
+                          <strong>🔄 Cross-Screen Sync Rule</strong>
                           <ul className="spec-bullets">
                             {doc.syncAndAuditRules.map((r, idx) => (
                               <li key={idx}>{r}</li>
@@ -519,33 +542,33 @@ export const DocumentPreview = memo(function DocumentPreview({ doc, onJumpToSect
                     </div>
                   )}
 
-                  {doc.functionalRequirements.length === 0 && !hasScreenSpecs ? (
-                    <p className="doc-empty">No business rules added yet.</p>
-                  ) : (
-                    doc.functionalRequirements.length > 0 && (
-                      <div className="story-cards-list mt-sm">
-                        {doc.functionalRequirements.map((fr, idx) => (
-                          <div key={fr.id} className={`story-card story-tone-${idx % 4}`}>
-                            <div className="story-card-head">
-                              <span className="story-num">{idx + 1}</span>
-                              <strong>{fr.title || 'Core Rule'}</strong>
-                              <span className={`story-priority prio-${fr.priority.toLowerCase().replace(/[^a-z]/g, '-')}`}>
-                                {formatImportanceLabel(fr.priority)}
-                              </span>
-                            </div>
-                            {fr.description && (
-                              <p className="story-logic">
-                                <strong>How it works:</strong> {fr.description}
-                              </p>
-                            )}
-                            <div className="story-example">
-                              <span>💡</span>
-                              <span>{formatHumanExample(fr)}</span>
-                            </div>
+                  {showStoryFallback && doc.functionalRequirements.length > 0 && (
+                    <div className="story-cards-list mt-sm">
+                      {doc.functionalRequirements.map((fr, idx) => (
+                        <div key={fr.id} className={`story-card story-tone-${idx % 4}`}>
+                          <div className="story-card-head">
+                            <span className="story-num">{idx + 1}</span>
+                            <strong>{fr.title || 'Core Rule'}</strong>
+                            <span className={`story-priority prio-${fr.priority.toLowerCase().replace(/[^a-z]/g, '-')}`}>
+                              {formatImportanceLabel(fr.priority)}
+                            </span>
                           </div>
-                        ))}
-                      </div>
-                    )
+                          {fr.description && (
+                            <p className="story-logic">
+                              <strong>How it works:</strong> {fr.description}
+                            </p>
+                          )}
+                          <div className="story-example">
+                            <span>💡</span>
+                            <span>{formatHumanExample(fr)}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {!hasScreenSpecs && doc.functionalRequirements.length === 0 && (
+                    <p className="doc-empty">No business logics or screens defined yet.</p>
                   )}
                 </section>
               );

@@ -99,18 +99,26 @@ describe('BRD Maker Agentic Studio, 3 Modes, Interactive Screens & Supabase UI',
     expect(within(dialog).getByText(/First-Time Table Setup/i)).toBeInTheDocument();
   });
 
-  it('renders ID-free, Module-free human preview with Step-by-Step Process Flow, Real Examples & Upload Doc option', async () => {
+  it('renders clean, concise preview with Logics -> Filters -> Table -> Popups and separates Scenarios & Ideas', async () => {
+    const user = userEvent.setup();
     render(<App />);
 
     const bar = screen.getByLabelText('Agentic AI Product & UI/UX Architect');
     expect(within(bar).getByText(/Upload Doc/i)).toBeInTheDocument();
 
     const preview = screen.getByLabelText('Live Executive Document Preview');
-    expect(within(preview).getByText(/How the Process Works \(Step-by-Step Flow\)/i)).toBeInTheDocument();
-    expect(within(preview).getByText(/How It Works: Screens, Rules & Real Examples/i)).toBeInTheDocument();
-    expect(within(preview).getByText('Screen 1 (Modify)', { selector: '.screen-spec-header .spec-kind-badge' })).toBeInTheDocument();
+    expect(within(preview).getByText(/Core Business Logics & Screen-by-Screen Specification/i)).toBeInTheDocument();
+    expect(within(preview).getAllByText(/Filters & Search Controls/i).length).toBeGreaterThanOrEqual(1);
+    expect(within(preview).getAllByText(/Eye View, Popups & Action Buttons/i).length).toBeGreaterThanOrEqual(1);
+    expect(within(preview).getAllByText(/^Screen 1\s*\(/i, { selector: '.screen-spec-header .spec-kind-badge' }).length).toBeGreaterThanOrEqual(1);
     expect(within(preview).getByText(/Roles & Permitted Actions/i)).toBeInTheDocument();
+    expect(within(preview).queryByText(/Missed Scenarios & Improvisation Checklist/i)).not.toBeInTheDocument();
     expect(within(preview).queryByText('FR-001')).not.toBeInTheDocument();
     expect(within(preview).queryByText('Module')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Scenarios & Ideas/i }));
+    const insights = await screen.findByLabelText('Scenarios and Suggestions Workspace');
+    expect(within(insights).getAllByText(/What-If Scenarios/i).length).toBeGreaterThanOrEqual(1);
+    expect(within(insights).getByText(/Missed Scenarios & Improvisation Checklist/i)).toBeInTheDocument();
   });
 });

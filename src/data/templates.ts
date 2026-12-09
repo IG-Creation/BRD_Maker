@@ -297,7 +297,7 @@ function baseDocument(
   const deepArch =
     templateId === 'blank'
       ? null
-      : synthesizeDeepBrdArchitecture(title, contextText, frs, templateId, activePersonas);
+      : synthesizeDeepBrdArchitecture(title, contextText, frs, templateId, activePersonas, depth);
 
   return {
     id: createId('brd'),
@@ -347,6 +347,9 @@ function baseDocument(
       }
     ],
     workflowEngineRule: overrides.workflowEngineRule ?? deepArch?.workflowEngineRule,
+    coreLogics: overrides.coreLogics ?? deepArch?.coreLogics,
+    recommendedPreviewSections:
+      overrides.recommendedPreviewSections ?? deepArch?.recommendedPreviewSections,
     screenSpecs: overrides.screenSpecs ?? deepArch?.screenSpecs,
     roleColumnLabels: overrides.roleColumnLabels ?? deepArch?.roleColumnLabels,
     roleStatusMatrix: overrides.roleStatusMatrix ?? deepArch?.roleStatusMatrix,

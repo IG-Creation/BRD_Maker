@@ -191,9 +191,17 @@ export function HeaderBar({
           </button>
           <button
             type="button"
+            className={`seg-btn ${viewMode === 'insights' ? 'active' : ''}`}
+            onClick={() => onChangeViewMode('insights')}
+            title="What-If Scenarios, Edge Cases & Smart Suggestions (separate from core BRD)"
+          >
+            Scenarios &amp; Ideas
+          </button>
+          <button
+            type="button"
             className={`seg-btn ${viewMode === 'screens' ? 'active' : ''}`}
             onClick={() => onChangeViewMode('screens')}
-            title="High-Tech UI/UX Interactive Screen Studio"
+            title="Interactive UI/UX Screen Prototypes"
           >
             <LayoutDashboard size={12} /> Screens
           </button>

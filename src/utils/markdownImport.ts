@@ -147,6 +147,10 @@ export function hydrateBrdDocument(raw: Partial<BrdDocument>): BrdDocument {
     approvals: Array.isArray(raw.approvals) ? raw.approvals : [],
     revisions: Array.isArray(raw.revisions) && raw.revisions.length > 0 ? raw.revisions : base.revisions,
     workflowEngineRule: raw.workflowEngineRule ?? base.workflowEngineRule,
+    coreLogics: Array.isArray(raw.coreLogics) ? raw.coreLogics : base.coreLogics ?? [],
+    recommendedPreviewSections: Array.isArray(raw.recommendedPreviewSections)
+      ? raw.recommendedPreviewSections
+      : base.recommendedPreviewSections ?? ['executiveSummary', 'scope', 'functionalRequirements'],
     screenSpecs: Array.isArray(raw.screenSpecs) ? raw.screenSpecs : base.screenSpecs,
     roleColumnLabels: raw.roleColumnLabels ?? base.roleColumnLabels,
     roleStatusMatrix: Array.isArray(raw.roleStatusMatrix) ? raw.roleStatusMatrix : base.roleStatusMatrix,

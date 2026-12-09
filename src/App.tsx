@@ -8,6 +8,7 @@ import { HealthModal } from './components/HealthModal';
 import { ImportModal } from './components/ImportModal';
 import { QuickCreateModal } from './components/QuickCreateModal';
 import { QuickModifyModal } from './components/QuickModifyModal';
+import { ScenariosInsightsView } from './components/ScenariosInsightsView';
 import { ScreenStudio } from './components/ScreenStudio';
 import { SectionEditor } from './components/SectionEditor';
 import { SidebarOutline } from './components/SidebarOutline';
@@ -478,7 +479,7 @@ export function App() {
             <div className="section-card">
               <div className="section-card-header">
                 <div>
-                  <h2 className="section-title">🖥️ High-Tech UI/UX Interactive Screen Studio</h2>
+                  <h2 className="section-title">🖥️ Interactive UI/UX Screen Studio</h2>
                   <p className="section-desc">
                     Click through live prototypes, test validations, trigger Policy/Credit flags, and switch Desktop/Mobile layouts.
                   </p>
@@ -487,6 +488,14 @@ export function App() {
               <ScreenStudio doc={doc} onChange={applyChange} onNotify={notify} />
             </div>
           </section>
+        ) : viewMode === 'insights' ? (
+          <ScenariosInsightsView
+            doc={doc}
+            supabaseConfig={supabaseConfig}
+            onChange={applyChange}
+            onNotify={notify}
+            onBackToBrd={() => setViewMode('preview')}
+          />
         ) : (
           viewMode !== 'preview' && (
             <SectionEditor
@@ -503,10 +512,11 @@ export function App() {
         )}
 
         <div
-          className={`preview-wrapper ${viewMode === 'editor' || viewMode === 'screens' ? 'print-only-hidden' : ''}`}
+          className={`preview-wrapper ${viewMode === 'editor' || viewMode === 'screens' || viewMode === 'insights' ? 'print-only-hidden' : ''}`}
         >
           <DocumentPreview
             doc={doc}
+            onOpenInsights={() => setViewMode('insights')}
             onJumpToSection={(sec) => {
               setActiveSection(sec);
               if (viewMode === 'preview') setViewMode('split');

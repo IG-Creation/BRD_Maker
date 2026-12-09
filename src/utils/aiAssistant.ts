@@ -1,4 +1,5 @@
 import { AiProvider, AiSettings, BrdDocument, RequirementAttachment } from '../types/brd';
+import { synthesizeDeepBrdArchitecture } from './deepBrdArchitect';
 import { hydrateBrdDocument } from './markdownImport';
 
 export const DEFAULT_AI_MODELS: Record<AiProvider, string> = {
@@ -194,15 +195,32 @@ export async function aiGenerateBrd(
   settings: AiSettings,
   attachments: RequirementAttachment[] = []
 ): Promise<BrdDocument> {
-  const systemPrompt = `You act simultaneously as a Senior Product Head, Senior UI/UX Designer, Senior Operations Manager, Policy Head, Credit Head, and Compliance Head. Write in simple, clear non-technical English using helpful emojis/icons while covering 100% of business logic, edge cases, failure retries, maker-checker rules, credit/policy thresholds, and missed-scenario suggestions. ${BRD_SCHEMA_HINT}`;
+  const systemPrompt = `You act simultaneously as a Senior Product Head, Senior UI/UX Designer, Senior Operations Manager, Policy Head, Credit Head, and Compliance Head. Adapt sections dynamically so ONLY necessary sections are included for the specific requirement. Write simply and concisely: focus on Core Business Logics, Screen-by-Screen order (Filters -> Table Columns -> Eye View / Action Popups -> Form Fields * -> If user does X then system reacts Y), and keep Scenarios & Suggestions separate from core BRD prose. ${BRD_SCHEMA_HINT}`;
   const raw = await callProvider(
     systemPrompt,
-    `Analyze these notes/screenshots and produce a complete, plain-English, exhaustive BRD plus missed-scenario suggestions:\n\n${brief}`,
+    `Analyze these notes/screenshots and produce a crisp, accurate BRD plus separate scenarios & suggestions:\n\n${brief}`,
     settings,
     attachments
   );
   const parsed = extractJsonFromText(raw) as Partial<BrdDocument>;
   const hydrated = hydrateBrdDocument(parsed);
+  if (!hydrated.screenSpecs || hydrated.screenSpecs.length === 0) {
+    const deep = synthesizeDeepBrdArchitecture(
+      hydrated.metadata.title,
+      brief,
+      hydrated.functionalRequirements,
+      hydrated.templateId,
+      hydrated.activePersonas,
+      hydrated.depth
+    );
+    hydrated.workflowEngineRule = deep.workflowEngineRule;
+    hydrated.coreLogics = deep.coreLogics;
+    hydrated.recommendedPreviewSections = deep.recommendedPreviewSections;
+    hydrated.screenSpecs = deep.screenSpecs;
+    hydrated.roleColumnLabels = deep.roleColumnLabels;
+    hydrated.roleStatusMatrix = deep.roleStatusMatrix;
+    hydrated.syncAndAuditRules = deep.syncAndAuditRules;
+  }
   if (attachments.length > 0) {
     hydrated.attachments = [...attachments];
   }

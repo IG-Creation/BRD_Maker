@@ -47,6 +47,7 @@ export function ArchitectBar({
   onNotify
 }: ArchitectBarProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const [expandedInput, setExpandedInput] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [depth, setDepth] = useState<BrdDepth>('main-only');
   const [attachments, setAttachments] = useState<RequirementAttachment[]>([]);
@@ -115,7 +116,7 @@ export function ArchitectBar({
     e.target.value = '';
   };
 
-  const handlePaste = (e: ClipboardEvent<HTMLInputElement>) => {
+  const handlePaste = (e: ClipboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const items = Array.from(e.clipboardData?.items || []);
     const files: File[] = [];
     for (const item of items) {
@@ -254,20 +255,40 @@ export function ArchitectBar({
       </div>
 
       <div className="architect-input-row">
-        <input
-          type="text"
-          aria-label="Describe product idea or paste screenshot"
-          placeholder="Describe your requirement in a few words OR paste/drop a screen image (Ctrl+V) — AI thinks as Product, UI/UX, Ops, Policy, Credit & Compliance..."
-          value={prompt}
-          onChange={(e) => setPrompt(e.target.value)}
-          onPaste={handlePaste}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && (prompt.trim() || attachments.length > 0 || docBrief)) {
-              e.preventDefault();
-              void handleArchitect('split');
-            }
-          }}
-        />
+        {expandedInput ? (
+          <textarea
+            rows={4}
+            aria-label="Describe product idea or paste screenshot"
+            placeholder="Share your requirement, filters, table columns, logics ('if user clicks X -> system opens Y'), or drop/paste screen screenshots (Ctrl+V)..."
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            onPaste={handlePaste}
+          />
+        ) : (
+          <input
+            type="text"
+            aria-label="Describe product idea or paste screenshot"
+            placeholder="Share requirement, logics & screen details OR paste/drop screen screenshots (Ctrl+V)..."
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            onPaste={handlePaste}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && (prompt.trim() || attachments.length > 0 || docBrief)) {
+                e.preventDefault();
+                void handleArchitect('preview');
+              }
+            }}
+          />
+        )}
+
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={() => setExpandedInput((v) => !v)}
+          title="Switch between compact bar and multi-line requirement studio"
+        >
+          {expandedInput ? 'Compact Input' : 'Share Long Brief'}
+        </button>
 
         <label
           className="btn btn-secondary btn-sm upload-btn"
@@ -296,10 +317,10 @@ export function ArchitectBar({
           type="button"
           className="btn btn-primary btn-sm"
           disabled={thinkingStep >= 0}
-          onClick={() => void handleArchitect('split')}
+          onClick={() => void handleArchitect('preview')}
         >
           <Zap size={14} />
-          <span>Generate BRD + Screens</span>
+          <span>Create BRD</span>
         </button>
 
         <button

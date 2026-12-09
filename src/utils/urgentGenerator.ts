@@ -444,9 +444,13 @@ export function generateUrgentBrd(input: UrgentBriefInput): BrdDocument {
     trimmedNotes,
     doc.functionalRequirements,
     resolvedTemplateId,
-    resolvedPersonas
+    resolvedPersonas,
+    input.depth,
+    resolvedTheme
   );
   doc.workflowEngineRule = deepArch.workflowEngineRule;
+  doc.coreLogics = deepArch.coreLogics;
+  doc.recommendedPreviewSections = deepArch.recommendedPreviewSections;
   doc.screenSpecs = deepArch.screenSpecs;
   doc.roleColumnLabels = deepArch.roleColumnLabels;
   doc.roleStatusMatrix = deepArch.roleStatusMatrix;
