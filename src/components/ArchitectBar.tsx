@@ -117,7 +117,7 @@ export function ArchitectBar({
     }
 
     const doc = generateUrgentBrd({
-      notes: prompt.trim() || `Advanced high-tech UI screens inspired by ${attachments[0]?.name || 'uploaded reference'}`,
+      notes: prompt.trim() || `Clear workflow screens inspired by ${attachments[0]?.name || 'uploaded image'}`,
       templateId: 'auto',
       depth,
       attachments,
@@ -132,7 +132,7 @@ export function ArchitectBar({
     setAnalyzedTheme(undefined);
     onNotify(
       'success',
-      `Architected "${doc.metadata.title}" (${doc.screens.length} high-tech screens & ${doc.suggestions.length} gap suggestions).`
+      `Prepared "${doc.metadata.title}" with ${doc.screens.length} clear screens & ${doc.suggestions.length} team review checks.`
     );
   };
 

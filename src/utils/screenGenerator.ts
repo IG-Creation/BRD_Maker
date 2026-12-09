@@ -23,9 +23,9 @@ export function generateUiScreens(
   const context = `${title} ${notes}`.toLowerCase();
   const isCredit =
     activePersonas.includes('credit') ||
-    /(credit|loan|limit|bnpl|underwrit|lending|payout)/.test(context);
-  const isCheckout = /(checkout|cart|payment|refund|order|wallet)/.test(context);
-  const isApi = /(api|webhook|sync|erp|crm|integration)/.test(context);
+    /\b(credit|loan|limit|limits|bnpl|underwrit\w*|lending|payout\w*)\b/.test(context);
+  const isCheckout = /\b(checkout|cart|payment\w*|refund\w*|order\w*|wallet\w*)\b/.test(context);
+  const isApi = /\b(api|webhook\w*|sync|erp|crm|integration\w*)\b/.test(context);
 
   const sampleRecords: UiSampleRecord[] = isCredit
     ? [
@@ -187,11 +187,11 @@ export function generateUiScreens(
   const sharedRules = governanceRules.slice(0, 4).map((g) => `${g.ruleTitle}: ${g.plainLanguageRule}`);
   if (screenTheme?.inspiredByAttachmentName) {
     sharedRules.unshift(
-      `🎨 Visually upgraded from "${screenTheme.inspiredByAttachmentName}" (${screenTheme.layoutArchetype} layout, palette ${screenTheme.paletteSwatches.slice(0, 3).join(', ')}).`
+      `🎨 Layout inspired by "${screenTheme.inspiredByAttachmentName}" (${screenTheme.layoutArchetype} view, palette ${screenTheme.paletteSwatches.slice(0, 3).join(', ')}).`
     );
   } else if (attachments.length > 0) {
     sharedRules.unshift(
-      `🎨 Upgraded from uploaded visual reference (${attachments[0].name}) into a high-tech interactive layout.`
+      `🎨 Visual layout adapted from reference mockup (${attachments[0].name}).`
     );
   }
 
@@ -201,9 +201,9 @@ export function generateUiScreens(
     name: `${title || 'Operations'} Command Center`,
     emoji: '📊',
     screenType: 'dashboard',
-    purpose: 'Executive real-time cockpit with SVG trend sparklines, SLA health gauge, live search, slide-over row inspector, and 1-click queue actions.',
+    purpose: 'Clear daily work hub with live progress trends, on-time SLA tracker, instant search, quick side preview, and 1-click queue actions.',
     nonTechWalkthrough:
-      '1. Inspect live KPI trend & SLA gauge at top. 2. Click status filters or search rows. 3. Click any row to open the slide-over Quick Inspector Drawer or jump to Maker-Checker Review.',
+      '1. Check today’s pending numbers and SLA tracker at the top. 2. Filter by status or search any customer. 3. Click any row to preview details or jump to Two-Person Approval.',
     fields: [
       {
         id: createId('fld'),
@@ -219,35 +219,35 @@ export function generateUiScreens(
         label: 'New Request',
         emoji: '➕',
         variant: 'primary',
-        logicDescription: 'Opens Smart Intake & Decision Simulator (SCR-02).'
+        logicDescription: 'Opens Smart Request & Rule Check Form (SCR-02).'
       },
       {
         id: createId('act'),
         label: 'Inspect Row',
         emoji: '🔎',
         variant: 'secondary',
-        logicDescription: 'Opens animated slide-over drawer with rule flags and audit history.'
+        logicDescription: 'Opens slide-over detail drawer showing rule checks and history.'
       }
     ],
     businessRules: [
-      '📊 Live SVG telemetry updates instantly when records are added, approved, or rejected.',
-      '⏰ Items nearing SLA show amber countdown badges and auto-escalate.',
+      '📊 Live summary counts update right away whenever items are added, approved, or rejected.',
+      '⏰ Requests close to their SLA deadline highlight in amber so teams act on time.',
       ...sharedRules.slice(0, 2)
     ],
-    emptyStateText: '✨ Queue is clear! No items match your filter — click "➕ New Request" to create one.',
-    errorStateText: '📡 Connection hiccup: cached view preserved safely. Click Retry to sync latest queue.',
+    emptyStateText: '✨ Queue is clear! No items match your filter — click "➕ New Request" to add one.',
+    errorStateText: '📡 Connection hiccup: your latest saved items are safe on screen. Click Retry to refresh.',
     sampleRecords
   };
 
   const formScreen: UiScreenSpec = {
     id: createId('scr'),
     code: 'SCR-02',
-    name: isCredit ? 'Smart Credit Simulator & Intake' : 'Smart Intake & Rule Simulator',
+    name: isCredit ? 'Smart Credit Check & Intake Form' : 'Smart Intake & Rule Check Form',
     emoji: '📝',
     screenType: 'form',
-    purpose: 'Interactive intake form with live Risk/Policy decision meter, instant inline field validation, and double-click duplicate guard.',
+    purpose: 'Guided intake form that shows live Policy/Credit eligibility as you type, prevents blank errors, and blocks accidental double submissions.',
     nonTechWalkthrough:
-      '1. Fill fields or drag the amount slider to watch the Live Policy/Credit Auto-Decision badge react in real time! 2. Test empty submit to see plain-English field validation. 3. Submit cleanly to push live into SCR-01 & SCR-04.',
+      '1. Fill in fields or move the slider to watch the Policy/Credit Decision banner update live. 2. Try submitting empty fields to see plain-English guidance. 3. Submit cleanly to send straight to Command Center.',
     fields: formFields,
     actions: [
       {
@@ -255,37 +255,37 @@ export function generateUiScreens(
         label: 'Submit Request',
         emoji: '🚀',
         variant: 'primary',
-        logicDescription: 'Validates all fields, locks double-click, flags threshold breaches, and writes audit event.'
+        logicDescription: 'Checks all required fields, stops accidental double-clicks, flags high-risk items, and saves history.'
       },
       {
         id: createId('act'),
         label: 'Reset Draft',
         emoji: '🔄',
         variant: 'secondary',
-        logicDescription: 'Resets inputs cleanly.'
+        logicDescription: 'Clears current draft inputs cleanly.'
       }
     ],
     businessRules: [
-      '⚠️ Inline field errors guide non-tech users without wiping typed text.',
-      '🔄 Unique request idempotency lock prevents duplicate records on double-click.',
+      '⚠️ Plain-English field reminders show right under any missing box without clearing what you typed.',
+      '🔄 Submit button locks during saving so double-clicks never create duplicate requests.',
       isCredit
         ? '💳 Requests over $50,000 automatically flag as "Flagged — Credit Head Review".'
-        : '📜 Urgent or Exception requests auto-route to Maker-Checker Workbench.'
+        : '📜 Urgent or Exception requests route straight to Two-Person Approval.'
     ],
-    emptyStateText: 'Fill in fields above and click 🚀 Submit Request to watch live automation.',
-    errorStateText: '❌ Fix highlighted fields above before submitting.',
+    emptyStateText: 'Fill in the fields above and click 🚀 Submit Request to preview the live workflow.',
+    errorStateText: '❌ Please fix the highlighted fields above before submitting.',
     sampleRecords
   };
 
   const reviewScreen: UiScreenSpec = {
     id: createId('scr'),
     code: 'SCR-03',
-    name: 'Maker-Checker Decision Workbench',
+    name: 'Two-Person (Maker-Checker) Approval Desk',
     emoji: '⚖️',
     screenType: 'review',
-    purpose: 'Dual-control approval screen with automated KYC/Policy/Credit verification badges and mandatory plain-English rejection reasons.',
+    purpose: 'Clear sign-off screen with KYC, Policy, and Credit checks shown upfront and mandatory plain-English reasons when rejecting.',
     nonTechWalkthrough:
-      '1. Pick any case from the top queue pills. 2. Review live compliance & credit guardrails. 3. Try Reject without comment to verify Policy lock, or Approve to update all screens & audit trail.',
+      '1. Pick any pending case at the top. 2. Review automated Policy & KYC checkmarks. 3. Try clicking Reject with no note to verify Policy protection, or click Approve to update history across all screens.',
     fields: [
       {
         id: createId('fld'),
@@ -294,7 +294,7 @@ export function generateUiScreens(
         type: 'textarea',
         placeholder: 'Explain approval conditions or exact reason for rejection...',
         required: false,
-        validationRule: 'Mandatory (>= 5 chars) when clicking Reject.'
+        validationRule: 'Required (at least 5 characters) when clicking Reject.'
       }
     ],
     actions: [
@@ -303,19 +303,19 @@ export function generateUiScreens(
         label: 'Approve & Proceed',
         emoji: '✅',
         variant: 'success',
-        logicDescription: 'Verifies maker != checker, sets Approved, notifies requester, and writes audit log.'
+        logicDescription: 'Confirms approver did not create the request, marks Approved, notifies requester, and records history.'
       },
       {
         id: createId('act'),
         label: 'Reject with Reason',
         emoji: '❌',
         variant: 'danger',
-        logicDescription: 'Blocks empty rejection reason; sets Rejected and routes back with instructions.'
+        logicDescription: 'Stops empty rejections; marks Rejected and sends exact next steps back to requester.'
       }
     ],
     businessRules: [
-      '🔒 Strict Maker-Checker: creator cannot approve their own item.',
-      '❌ Empty rejection comments are blocked automatically.',
+      '🔒 Two-Person Rule: whoever creates a request cannot approve it themselves.',
+      '❌ Clicking Reject without writing a clear reason is blocked automatically.',
       ...sharedRules.slice(0, 2)
     ],
     emptyStateText: 'Select a pending or flagged item to review.',
@@ -326,44 +326,44 @@ export function generateUiScreens(
   const auditScreen: UiScreenSpec = {
     id: createId('scr'),
     code: 'SCR-04',
-    name: 'Immutable Audit & PII Shield Ledger',
+    name: 'Permanent History & Customer Privacy Log',
     emoji: '🛡️',
     screenType: 'audit',
-    purpose: 'Uneditable Compliance & Ops ledger with live PII masking toggle, timestamped actor trail, and 1-click exception retry.',
+    purpose: 'Read-only Compliance & Ops history table with hidden sensitive customer IDs, timestamps, and 1-click issue review.',
     nonTechWalkthrough:
-      '1. Every submit, approve, or reject event is logged permanently here. 2. Toggle PII Masking to see how sensitive customer IDs stay hidden (`****4321`) for standard ops users.',
+      '1. Every submit, approval, or rejection appears here permanently. 2. Toggle Privacy Mask to see how personal customer numbers stay hidden (`******4321`) for everyday staff.',
     fields: [],
     actions: [
       {
         id: createId('act'),
-        label: 'Toggle PII Mask',
+        label: 'Toggle Privacy Mask',
         emoji: '👁️',
         variant: 'secondary',
-        logicDescription: 'Demonstrates role-based masking of sensitive customer identifiers.'
+        logicDescription: 'Shows how sensitive customer numbers stay masked for non-admin teams.'
       }
     ],
     businessRules: [
-      '🛡️ Append-only history: rows can never be altered or deleted.',
-      '🔒 Sensitive personal/financial numbers stay masked by default.'
+      '🛡️ Permanent history: once recorded, entries cannot be edited or deleted.',
+      '🔒 Sensitive personal and account numbers stay masked by default.'
     ],
-    emptyStateText: 'No audit events recorded yet in this session.',
-    errorStateText: '⚠️ Audit export temporarily unavailable.',
+    emptyStateText: 'No activity recorded yet in this preview.',
+    errorStateText: '⚠️ History export temporarily unavailable.',
     sampleRecords
   };
 
   const flowScreen: UiScreenSpec = {
     id: createId('scr'),
     code: 'SCR-05',
-    name: 'Interactive User Journey & Exception Flow',
+    name: 'Step-by-Step User Journey & Exception Flow',
     emoji: '🔀',
     screenType: 'flow',
-    purpose: 'Visual clickable flowchart linking Happy Path, Validation Guard, Credit/Policy Escalation, Network Retry, and Audit Logging.',
+    purpose: 'Simple visual flowchart showing Normal Path, Input Checks, Credit/Policy Escalation, Retry Protection, and Permanent History.',
     nonTechWalkthrough:
-      'Click any step in the visual journey diagram below to inspect its plain-English rule or jump straight to that interactive screen.',
+      'Click any step below to see its plain-English rule or jump straight to that interactive screen.',
     fields: [],
     actions: [],
     businessRules: [
-      '🧭 Visualizes every happy path, validation stop, maker-checker branch, and recovery retry.'
+      '🧭 Shows every normal step, validation check, two-person approval branch, and error recovery path.'
     ],
     emptyStateText: 'Journey flow ready.',
     errorStateText: 'Flow error.',
@@ -382,7 +382,7 @@ export function exportScreenToReactTsx(screen: UiScreenSpec, doc: BrdDocument): 
 
 /**
  * ${screen.code}: ${screen.name}
- * Generated by BRD Maker UI/UX Architect (${doc.metadata.docCode} v${doc.metadata.version})
+ * UI Screen Walkthrough Reference (${doc.metadata.docCode} v${doc.metadata.version})
  * Purpose: ${screen.purpose}
  */
 export function ${componentName}() {
@@ -510,7 +510,7 @@ export function exportScreensToStandaloneHtml(doc: BrdDocument): string {
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>${esc(doc.metadata.title)} — High-Tech UI/UX Screen Blueprint</title>
+  <title>${esc(doc.metadata.title)} — Interactive Screen Walkthrough</title>
   <style>
     body { font-family: system-ui, sans-serif; background: #090d16; color: #f1f5f9; margin: 0; padding: 2rem; line-height: 1.5; }
     .wrap { max-width: 1020px; margin: 0 auto; }
@@ -525,7 +525,7 @@ export function exportScreensToStandaloneHtml(doc: BrdDocument): string {
 </head>
 <body>
   <div class="wrap">
-    <h1>🎨 ${esc(doc.metadata.title)} — High-Tech UI/UX Screen Blueprint</h1>
+    <h1>🎨 ${esc(doc.metadata.title)} — Interactive Screen Walkthrough</h1>
     <p>Document ID: ${esc(doc.metadata.docCode)} | Version ${esc(doc.metadata.version)} | Owner: ${esc(doc.metadata.owner)}</p>
     ${screensHtml}
   </div>

@@ -454,9 +454,9 @@ export function ScreenStudio({ doc, onChange, onNotify }: ScreenStudioProps) {
               <span />
             </div>
             <div className="proto-title">
-              {doc.metadata.projectName} • {activeScreen.code} ({deviceMode === 'mobile' ? '📱 Mobile 390px' : '🖥️ Desktop High-Tech'})
+              {doc.metadata.projectName} • {activeScreen.code} ({deviceMode === 'mobile' ? '📱 Mobile 390px' : '🖥️ Desktop View'})
             </div>
-            <span className="proto-live-pill">LIVE INTERACTIVE</span>
+            <span className="proto-live-pill">PREVIEW</span>
           </div>
 
           <div className="proto-content">
@@ -505,9 +505,9 @@ export function ScreenStudio({ doc, onChange, onNotify }: ScreenStudioProps) {
             ) : simState === 'denied' ? (
               <div className="proto-state-box warn">
                 <Lock size={28} />
-                <strong>Role Permission Guard (Maker-Checker / RBAC)</strong>
+                <strong>Role Permission Guard (Two-Person Approval)</strong>
                 <p>
-                  This user role cannot perform direct approval or view unmasked PII. Policy violation attempt has been logged for Compliance review.
+                  This user role cannot approve their own request or view unmasked customer numbers. This safety check is recorded for Compliance review.
                 </p>
                 <button
                   type="button"
@@ -657,9 +657,9 @@ export function ScreenStudio({ doc, onChange, onNotify }: ScreenStudioProps) {
                           {drawerRecord.subtitle} | Metric: <strong>{drawerRecord.metric}</strong> | Queue Owner: {drawerRecord.owner}
                         </p>
                         <div className="proto-checks">
-                          <span>✅ Schema Validated</span>
-                          <span>🛡️ Audit Ready</span>
-                          <span>⚖️ Maker-Checker Enforced</span>
+                          <span>✅ Inputs Checked</span>
+                          <span>🛡️ History Recorded</span>
+                          <span>⚖️ Two-Person Rule Active</span>
                         </div>
                       </div>
                     )}
@@ -842,10 +842,10 @@ export function ScreenStudio({ doc, onChange, onNotify }: ScreenStudioProps) {
                               <CheckCircle2 size={13} /> KYC / Identity Verified
                             </span>
                             <span>
-                              <CheckCircle2 size={13} /> Maker != Checker Validated
+                              <CheckCircle2 size={13} /> Separate Approver Verified
                             </span>
                             <span>
-                              <ShieldAlert size={13} /> Audit Trail Armed
+                              <ShieldAlert size={13} /> History Recorded
                             </span>
                           </div>
                         </div>
@@ -888,7 +888,7 @@ export function ScreenStudio({ doc, onChange, onNotify }: ScreenStudioProps) {
                   <div className="proto-stack">
                     <div className="toolbar-row">
                       <span className="muted-text">
-                        🛡️ Immutable Activity Ledger ({auditLog.length} events)
+                        🛡️ Permanent Activity History ({auditLog.length} events)
                       </span>
                       <button
                         type="button"
@@ -896,7 +896,7 @@ export function ScreenStudio({ doc, onChange, onNotify }: ScreenStudioProps) {
                         onClick={() => setMaskPii((v) => !v)}
                       >
                         {maskPii ? <Eye size={13} /> : <EyeOff size={13} />}
-                        <span>{maskPii ? 'Reveal PII (Admin Demo)' : 'Mask PII (Default)'}</span>
+                        <span>{maskPii ? 'Reveal Customer IDs (Admin)' : 'Hide Customer IDs (Default)'}</span>
                       </button>
                     </div>
                     {auditLog.map((entry) => (

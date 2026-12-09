@@ -1,4 +1,5 @@
 import { BrdDocument, SectionId } from '../types/brd';
+import { buildDepartmentQuickChecks } from '../utils/departmentGuide';
 
 interface DocumentPreviewProps {
   doc: BrdDocument;
@@ -8,6 +9,7 @@ interface DocumentPreviewProps {
 export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) {
   const enabled = (id: SectionId) => doc.enabledSections[id] !== false;
   const mustHaveCount = doc.functionalRequirements.filter((f) => f.priority === 'Must Have').length;
+  const deptChecks = buildDepartmentQuickChecks(doc);
 
   return (
     <section className="preview-pane" aria-label="Live Executive Document Preview">
@@ -54,6 +56,23 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
             </div>
           </div>
         </header>
+
+        <section className="dept-guide-box" aria-label="Department Quick-Check Before Approval">
+          <div className="dept-guide-title">
+            🤝 Department Quick-Check (What Each Team Should Verify Before Sign-Off)
+          </div>
+          <div className="dept-guide-grid">
+            {deptChecks.map((item) => (
+              <div key={item.department} className="dept-guide-card">
+                <div className="dept-guide-head">
+                  <strong>{item.emoji} {item.department}</strong>
+                  <span className="dept-guide-focus">{item.focusArea}</span>
+                </div>
+                <p>{item.whatToCheck}</p>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {doc.sectionOrder.map((sectionId) => {
           if (!enabled(sectionId)) return null;
@@ -402,7 +421,7 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
                   className="doc-section"
                   onClick={() => onJumpToSection('screens')}
                 >
-                  <h2>🖥️ High-Tech UI/UX Screen Blueprints</h2>
+                  <h2>🖥️ Interactive Screen Walkthroughs</h2>
                   {doc.screens.length === 0 ? (
                     <p className="doc-empty">No UI screens designed yet.</p>
                   ) : (
@@ -433,7 +452,7 @@ export function DocumentPreview({ doc, onJumpToSection }: DocumentPreviewProps) 
                   className="doc-section"
                   onClick={() => onJumpToSection('suggestions')}
                 >
-                  <h2>💡 Missed Scenarios & Improvisations</h2>
+                  <h2>💡 Helpful Additions &amp; Edge-Case Checks</h2>
                   {doc.suggestions.length === 0 ? (
                     <p className="doc-empty">No pending suggestions.</p>
                   ) : (

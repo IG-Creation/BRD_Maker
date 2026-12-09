@@ -13,40 +13,40 @@ export const PERSONA_META: Record<
   { label: string; emoji: string; badge: string; focus: string }
 > = {
   product: {
-    label: 'Senior Product Head',
+    label: 'Product Head',
     emoji: '🎯',
-    badge: 'Product Strategy',
-    focus: 'Customer value, clear non-tech scope, happy + edge scenarios, launch readiness'
+    badge: 'Product & Experience',
+    focus: 'Customer value, simple plain-English scope, and everyday user flows'
   },
   uiux: {
-    label: 'Senior UI/UX Designer',
+    label: 'UI/UX Designer',
     emoji: '🎨',
-    badge: 'UI/UX Architecture',
-    focus: 'High-tech functional screens, empty/error states, clear labels, icons & mobile layout'
+    badge: 'Screens & Usability',
+    focus: 'Clean, modern screens with helpful guidance, clear labels, and zero confusion'
   },
   ops: {
-    label: 'Senior Operations Manager',
+    label: 'Operations Manager',
     emoji: '⚙️',
-    badge: 'Operations & SLA',
-    focus: 'Manual fallback, exception queues, SLA timers, bulk actions, escalation paths'
+    badge: 'Operations & Support',
+    focus: 'Backup handling, work queues, turnaround times, bulk tasks, and leave cover'
   },
   policy: {
     label: 'Policy Head',
     emoji: '📜',
-    badge: 'Policy & Rules',
-    focus: 'Eligibility thresholds, maker-checker controls, rule versioning, customer fairness'
+    badge: 'Policy & Approvals',
+    focus: 'Clear approval rules, maker-checker control, exceptions, and customer fairness'
   },
   credit: {
     label: 'Credit Head',
     emoji: '💳',
     badge: 'Credit & Risk',
-    focus: 'Exposure limits, underwriting checks, bureau fallback, cooling-off & recovery rules'
+    focus: 'Credit limits, eligibility checks, cooling-off periods, and safe exposure caps'
   },
   compliance: {
     label: 'Compliance Head',
     emoji: '🛡️',
-    badge: 'Compliance & Audit',
-    focus: 'KYC/AML, consent, PII masking, regulatory retention & immutable audit logs'
+    badge: 'Compliance & Privacy',
+    focus: 'Customer consent, ID verification, privacy protection, and permanent activity history'
   }
 };
 
@@ -64,7 +64,7 @@ export function detectActivePersonas(text: string, templateId = ''): PersonaRole
   const roles = new Set<PersonaRole>(['product', 'uiux']);
 
   if (
-    /(credit|loan|limit|underwrit|emi|bnpl|lending|bureau|score|repayment|interest|nbfc|collateral|disburse|delinquen|exposure|credit head)/.test(
+    /\b(credit|loan|limit|limits|underwrit\w*|emi|bnpl|lending|bureau|score|repayment|interest|nbfc|collateral|disburse\w*|delinquen\w*|exposure)\b/.test(
       lower
     )
   ) {
@@ -73,28 +73,27 @@ export function detectActivePersonas(text: string, templateId = ''): PersonaRole
     roles.add('compliance');
   }
   if (
-    /(kyc|aml|pci|gdpr|compliance|audit|consent|pii|privacy|tax|pan|aadhaar|ssn|sanction|regulat|legal|fraud)/.test(
+    /\b(kyc|aml|pci|gdpr|compliance|audit|consent|pii|privacy|tax|pan|aadhaar|ssn|sanction\w*|regulat\w*|legal|fraud)\b/.test(
       lower
     )
   ) {
     roles.add('compliance');
   }
   if (
-    /(policy|rule|eligibility|waiver|exception|approval|maker|checker|threshold|refund|discount|governance|tier)/.test(
+    /\b(policy|policies|rule|rules|eligibility|waiver|exception\w*|approval\w*|maker|checker|threshold\w*|refund\w*|discount\w*|governance|tier)\b/.test(
       lower
     )
   ) {
     roles.add('policy');
   }
   if (
-    /(ops|operation|queue|sla|escalat|manual|support|ticket|reconcil|backoffice|provision|dispatch|workflow)/.test(
+    /\b(ops|operation\w*|queue\w*|sla\w*|escalat\w*|manual|support|ticket\w*|reconcil\w*|backoffice|provision\w*|dispatch\w*|workflow\w*)\b/.test(
       lower
     )
   ) {
     roles.add('ops');
   }
 
-  // Ensure rich default coverage for urgent briefs even with very few words
   if (roles.size <= 2) {
     roles.add('ops');
     roles.add('policy');
@@ -110,62 +109,62 @@ export function synthesizePlainLanguageScenarios(
   frs: FunctionalRequirement[],
   activePersonas: PersonaRole[]
 ): ScenarioCase[] {
-  const subject = title || 'this feature';
+  const subject = title || 'this request';
   const primaryFr = frs[0]?.title || subject;
   const scenarios: ScenarioCase[] = [
     {
       id: createId('sc'),
       code: 'SC-001',
       category: 'Happy Path',
-      title: '✅ Standard Smooth Flow (Everything Valid)',
-      trigger: `User starts "${primaryFr}" and fills in all required details accurately.`,
+      title: '✅ Normal Flow (Everything Filled Correctly)',
+      trigger: `User opens "${primaryFr}" and submits accurate details.`,
       expectedBehavior:
-        'System checks rules in real time, saves the request safely, updates the live dashboard immediately, and shows a clear confirmation message.',
-      nonTechSummary: `Normal everyday journey for ${subject}: user submits clean details and sees instant success without waiting or confusion.`,
+        'The screen checks all details right away, saves the entry safely, updates the status board, and shows a clear confirmation.',
+      nonTechSummary: `Everyday smooth flow for ${subject} — user finishes quickly with clear confirmation.`,
       ownerRole: 'product'
     },
     {
       id: createId('sc'),
       code: 'SC-002',
       category: 'Validation & Input',
-      title: '⚠️ Missing Info, Zero/Negative Values, or Typo',
-      trigger: 'User leaves a mandatory field empty, enters an impossible number (like negative amount), or uploads an unsupported file.',
+      title: '⚠️ Missing Info or Mistyped Values',
+      trigger: 'User forgets a required detail, enters zero/negative amounts, or picks an unsupported file.',
       expectedBehavior:
-        'Submit is paused cleanly; the exact field turns red with plain-English help telling the user how to fix it—without wiping out the rest of the form.',
-      nonTechSummary: 'Gentle human-friendly guidance instead of cryptic error codes so users never lose typed work.',
+        'The form highlights only that exact box with simple instructions on how to fix it, keeping everything else the user already typed.',
+      nonTechSummary: 'Friendly guidance in plain words so users never lose typed details.',
       ownerRole: 'uiux'
     },
     {
       id: createId('sc'),
       code: 'SC-003',
       category: 'Edge Case',
-      title: '🔄 Double-Click or Browser Refresh Mid-Action',
-      trigger: 'User taps Submit twice quickly or refreshes the page while the request is saving.',
+      title: '🔄 Double-Click or Page Refresh Protection',
+      trigger: 'User taps Submit twice quickly or refreshes the screen while saving.',
       expectedBehavior:
-        'Button locks with a saving spinner on first click and uses a unique request key so no duplicate record or double transaction is ever created.',
-      nonTechSummary: 'Protects against accidental double submissions when users click twice on slow connections.',
+        'Only the first click is accepted and the button pauses briefly so no duplicate request or double payment can happen.',
+      nonTechSummary: 'Stops accidental duplicate entries when someone clicks twice on a slow connection.',
       ownerRole: 'product'
     },
     {
       id: createId('sc'),
       code: 'SC-004',
       category: 'Permission & Role',
-      title: '🔒 Unauthorized User or Self-Approval Attempt',
-      trigger: 'A viewer tries to approve an item, or the person who created a request tries to approve their own request.',
+      title: '🔒 Approval Separation (Maker-Checker Rule)',
+      trigger: 'A viewer tries to approve an item, or the person who created a request tries to approve it themselves.',
       expectedBehavior:
-        'Action buttons stay disabled/hidden for unauthorized roles, server blocks any bypass attempt, and the system records who tried and when.',
-      nonTechSummary: 'Strict separation of duties: the person who submits cannot be the person who approves.',
+        'Approval buttons stay hidden for non-approvers, self-approval is blocked, and the attempt is recorded in activity history.',
+      nonTechSummary: 'Nobody can approve their own request; every team only sees actions meant for their role.',
       ownerRole: 'policy'
     },
     {
       id: createId('sc'),
       code: 'SC-005',
       category: 'Failure & Retry',
-      title: '⏱️ Network Drop, Slow Partner API, or Timeout',
-      trigger: 'Internet connection drops briefly or an external check takes longer than 5 seconds.',
+      title: '⏱️ Slow Internet or Partner Delay',
+      trigger: 'Internet drops briefly or an external verification step takes longer than expected.',
       expectedBehavior:
-        'User draft stays saved locally; screen shows a friendly "Temporarily unavailable — Retry" option and queues failed syncs for safe recovery.',
-      nonTechSummary: 'Zero lost work during internet hiccups; clear recovery path for users and ops.',
+        'Typed work remains saved on screen with a friendly "Temporarily busy — Please Retry" message so nothing is lost.',
+      nonTechSummary: 'Zero lost work during brief network drops; clear retry option for staff and customers.',
       ownerRole: 'ops'
     }
   ];
@@ -175,11 +174,11 @@ export function synthesizePlainLanguageScenarios(
       id: createId('sc'),
       code: formatCode('SC', scenarios.length),
       category: 'Edge Case',
-      title: '💳 Limit Exceeded, Low Score, or Credit Bureau Timeout',
-      trigger: 'Requested amount crosses automated policy threshold, score falls in gray zone, or credit check partner is down.',
+      title: '💳 High Amount, Borderline Score, or Credit Check Unavailable',
+      trigger: 'Requested amount crosses standard auto-approval limit, or credit check service is temporarily down.',
       expectedBehavior:
-        'Do NOT auto-reject or silently approve—route automatically to Credit Exception Review queue with exact breach reason highlighted.',
-      nonTechSummary: 'Borderline or high-value cases pause safely for Credit Head review instead of causing bad debt or wrong rejections.',
+        'Do not auto-reject or silently approve — hold safely and move to the Credit Review queue with the exact reason shown.',
+      nonTechSummary: 'High-value or borderline cases pause safely for Credit review instead of causing mistakes.',
       ownerRole: 'credit'
     });
   }
@@ -189,11 +188,11 @@ export function synthesizePlainLanguageScenarios(
       id: createId('sc'),
       code: formatCode('SC', scenarios.length),
       category: 'Edge Case',
-      title: '⏰ Reviewer On Leave or SLA Timer Breached',
-      trigger: 'A pending request sits untouched past the target SLA window (e.g., 4 hours or 24 hours).',
+      title: '⏰ Approver on Leave or Delay Warning',
+      trigger: 'A pending item sits untouched longer than the target response window (for example, 4 hours or 1 day).',
       expectedBehavior:
-        'System sends reminder alert, tags item "SLA At Risk" on Operations queue, and lets Ops Manager reassign to backup reviewer.',
-      nonTechSummary: 'Requests never get stuck forever if someone is out of office.',
+        'Send a polite reminder, mark the item "Needs Attention" on the Operations screen, and let the Operations Manager assign a backup.',
+      nonTechSummary: 'Items never get stuck if someone is away on leave.',
       ownerRole: 'ops'
     });
   }
@@ -203,11 +202,11 @@ export function synthesizePlainLanguageScenarios(
       id: createId('sc'),
       code: formatCode('SC', scenarios.length),
       category: 'Compliance & Audit',
-      title: '🛡️ Sensitive Data Masking & Audit Export Request',
-      trigger: 'Support agent views customer record or Compliance auditor exports history for last 12 months.',
+      title: '🛡️ Customer Privacy & Permanent Activity History',
+      trigger: 'Support staff opens a customer record, or Compliance reviews past approvals.',
       expectedBehavior:
-        'Sensitive IDs/account numbers show masked (e.g., ****4321) in normal UI; every view, edit, approval, and rejection is saved in an uneditable log.',
-      nonTechSummary: 'Customer privacy protected by default while keeping full legal/audit traceability.',
+        'Personal IDs and card numbers stay partly hidden on everyday screens (like ****4321), while all actions stay saved in history.',
+      nonTechSummary: 'Keeps customer details private on screen while preserving complete approval proof.',
       ownerRole: 'compliance'
     });
   }
@@ -227,11 +226,11 @@ export function synthesizeGovernanceRules(
     rules.push({
       id: createId('gov'),
       role: 'ops',
-      ruleTitle: '⚙️ Operations Exception Queue & Manual Override',
+      ruleTitle: '⚙️ Operations Handling & Backup Queue',
       plainLanguageRule:
-        'Any item that cannot finish automatically must land in a clean Operations Queue with clear reason tags, owner assignment, and 1-click retry or reassign.',
-      exceptionHandling: 'If automated flow fails twice, route to Senior Ops Lead with full context.',
-      slaOrThreshold: 'Acknowledge exceptions within 2 hours; resolve within 1 business day.'
+        'Any item that cannot finish automatically goes straight into the Operations Queue with a clear reason, assigned owner, and simple Retry or Reassign buttons.',
+      exceptionHandling: 'If an automated step fails twice, escalate to the Senior Operations Lead.',
+      slaOrThreshold: 'Review flagged items within 2 business hours.'
     });
   }
 
@@ -239,11 +238,11 @@ export function synthesizeGovernanceRules(
     rules.push({
       id: createId('gov'),
       role: 'policy',
-      ruleTitle: '📜 Maker-Checker & Mandatory Rejection Reason',
+      ruleTitle: '📜 Two-Person Check & Mandatory Rejection Reason',
       plainLanguageRule:
-        'The person creating or submitting a request can never approve it. Any rejection or exception waiver must include a clear written reason for the requester.',
-      exceptionHandling: 'Policy exceptions above standard rules require documented Policy Head sign-off.',
-      slaOrThreshold: '100% dual-control enforcement on high-impact changes.'
+        'The person creating a request can never approve it. If an approver rejects or returns a request, they must write a short reason so the requester knows what to fix.',
+      exceptionHandling: 'Any request outside standard policy limits requires Policy Head sign-off.',
+      slaOrThreshold: 'Applies to 100% of approvals and exceptions.'
     });
   }
 
@@ -253,13 +252,13 @@ export function synthesizeGovernanceRules(
       id: createId('gov'),
       role: 'credit',
       ruleTitle: isLending
-        ? '💳 Credit Eligibility, Exposure Cap & Cooling-Off Rule'
-        : '💳 Financial Exposure & Threshold Guardrails',
+        ? '💳 Credit Eligibility, Exposure Limit & Cooling-Off'
+        : '💳 Financial Caps & Risk Checks',
       plainLanguageRule: isLending
-        ? 'Check customer identity, maximum exposure cap, active delinquency status, and cooling-off period after prior rejection before releasing funds or raising limits.'
-        : 'Enforce per-transaction and daily cumulative monetary caps; automatically hold unusual velocity spikes for risk review.',
-      exceptionHandling: 'High-value overrides escalate to Credit Committee with risk score summary.',
-      slaOrThreshold: 'Auto-approve up to Tier-1 cap; manual Credit review above cap.'
+        ? 'Check customer identity, maximum allowed credit cap, overdue balances, and whether the customer was recently rejected before approving new credit.'
+        : 'Enforce clear per-request and daily spending caps; automatically hold unusual spikes for review.',
+      exceptionHandling: 'Requests above standard limit move to Credit Head review with risk summary.',
+      slaOrThreshold: 'Standard tier auto-checked; high limits reviewed manually.'
     });
   }
 
@@ -267,11 +266,11 @@ export function synthesizeGovernanceRules(
     rules.push({
       id: createId('gov'),
       role: 'compliance',
-      ruleTitle: '🛡️ Consent, PII Masking & Immutable Audit Trail',
+      ruleTitle: '🛡️ Customer Consent, Privacy & Approval Proof',
       plainLanguageRule:
-        'Capture explicit user timestamped consent where needed, mask personal IDs/cards on screen, and never delete or overwrite historical audit logs.',
-      exceptionHandling: 'Suspected fraud or AML match freezes payout/activation immediately and alerts Compliance.',
-      slaOrThreshold: 'Retain audit events >= 7 years (or local regulatory mandate).'
+        'Record customer agreement with date and time, keep sensitive ID/card digits masked on general screens, and preserve a permanent history of every change.',
+      exceptionHandling: 'Any suspected fraud or identity mismatch pauses processing immediately for Compliance review.',
+      slaOrThreshold: 'Keep approval records for required statutory retention period (e.g., 7 years).'
     });
   }
 
@@ -279,11 +278,11 @@ export function synthesizeGovernanceRules(
     rules.push({
       id: createId('gov'),
       role: 'uiux',
-      ruleTitle: '🎨 Clarity First: Empty, Loading, Error & Mobile States',
+      ruleTitle: '🎨 Simple, Clear Screens for Every User',
       plainLanguageRule:
-        'Every screen must use plain non-technical wording, clear icons/emojis, responsive mobile layout, skeleton loaders, empty-state CTAs, and inline field validation.',
-      exceptionHandling: 'Never show raw JSON or technical stack traces to end users.',
-      slaOrThreshold: 'WCAG AA contrast + <= 3 clicks for primary tasks.'
+        'Screens must use everyday wording, clear status badges, mobile-friendly sizing, helpful empty views, and simple inline guidance if anything is missing.',
+      exceptionHandling: 'Never display confusing technical error codes to business users or customers.',
+      slaOrThreshold: 'Key tasks completed in 3 steps or fewer.'
     });
   }
 
@@ -303,12 +302,12 @@ export function synthesizeMissedSuggestions(
     suggestions.push({
       id: createId('sug'),
       role: 'compliance',
-      title: '🛡️ Add Uneditable Audit Trail & Export Log',
-      reasonWhyMissed: 'Teams often build the main action first and forget auditors will ask "who approved/edited this and when?"',
+      title: '🛡️ Add Permanent Approval & Change History',
+      reasonWhyMissed: 'Teams often focus on the main flow and forget Finance/Compliance will ask "who approved this and when?"',
       impact: 'High',
       applied: false,
       targetKind: 'fr',
-      payloadText: 'Record every creation, edit, approval, rejection, and export with user name, role, timestamp, and reason in an uneditable audit screen.'
+      payloadText: 'Save every submission, edit, approval, and rejection with person name, team, date, and reason in a permanent history tab.'
     });
   }
 
@@ -316,12 +315,12 @@ export function synthesizeMissedSuggestions(
     suggestions.push({
       id: createId('sug'),
       role: 'policy',
-      title: '📜 Enforce Maker-Checker & Mandatory Rejection Reason',
-      reasonWhyMissed: 'Without blocking self-approval and requiring a clear rejection note, requests bounce back endlessly and fail policy audits.',
+      title: '📜 Block Self-Approval & Require Rejection Note',
+      reasonWhyMissed: 'Without blocking self-approval and requiring a clear rejection note, requests bounce back without clarity and fail policy checks.',
       impact: 'High',
       applied: false,
       targetKind: 'governance',
-      payloadText: 'Block requester from approving their own submission and require a plain-English comment whenever a reviewer clicks Reject or Request Changes.'
+      payloadText: 'Prevent the requester from approving their own entry and require a short plain-English note whenever an item is rejected.'
     });
   }
 
@@ -329,12 +328,12 @@ export function synthesizeMissedSuggestions(
     suggestions.push({
       id: createId('sug'),
       role: 'ops',
-      title: '⚙️ Add SLA Escalation Timer & Backup Reassignment',
-      reasonWhyMissed: 'When an approver or ops agent goes on leave, urgent cases stall unless Operations can reassign or auto-escalate.',
+      title: '⚙️ Add Delay Reminders & Leave Backup Assignment',
+      reasonWhyMissed: 'If an approver is away on leave, customer or internal requests sit waiting unless Operations can reassign them.',
       impact: 'High',
       applied: false,
       targetKind: 'fr',
-      payloadText: 'Display SLA countdown badges on pending items, trigger reminder alerts at 75% SLA, and allow Operations Manager to reassign items.'
+      payloadText: 'Show clear waiting-time badges on pending items, send reminder alerts when delayed, and let Operations reassign to a backup approver.'
     });
   }
 
@@ -345,12 +344,12 @@ export function synthesizeMissedSuggestions(
     suggestions.push({
       id: createId('sug'),
       role: 'credit',
-      title: '💳 Add Credit Exposure Cap, Cooling-Off & Bureau Fallback',
-      reasonWhyMissed: 'Repeat applications right after rejection or external credit bureau outages can cause either bad debt or total system downtime.',
+      title: '💳 Add Exposure Cap, Cooling-Off & Check-Outage Fallback',
+      reasonWhyMissed: 'Repeat re-applications right after rejection or temporary bureau outages can cause either bad risk exposure or stalled sales.',
       impact: 'High',
       applied: false,
       targetKind: 'governance',
-      payloadText: 'Enforce 30-day cooling-off on rejected high-risk profiles, cap aggregate exposure across linked accounts, and route to manual review if bureau API times out.'
+      payloadText: 'Apply a 30-day cooling-off rule after rejection, cap total linked exposure, and route to manual review if external credit check is slow.'
     });
   }
 
@@ -358,12 +357,12 @@ export function synthesizeMissedSuggestions(
     suggestions.push({
       id: createId('sug'),
       role: 'uiux',
-      title: '🎨 Design Empty States, Double-Click Lock & Mobile View',
-      reasonWhyMissed: 'Specs usually describe the filled screen, forgetting first-time zero-data views, slow mobile clicks, and keyboard accessibility.',
+      title: '🎨 Include First-Time Empty Screen, Double-Click Lock & Phone View',
+      reasonWhyMissed: 'Requirements usually describe only the full screen and forget new empty queues, impatient double-clicks, and mobile use.',
       impact: 'Medium',
       applied: false,
       targetKind: 'scenario',
-      payloadText: 'Show helpful guided empty state for new users, disable submit button during processing to stop double clicks, and ensure full mobile layout.'
+      payloadText: 'Show a helpful empty screen on first visit, lock Submit briefly to prevent double entries, and support mobile screens cleanly.'
     });
   }
 
@@ -371,12 +370,12 @@ export function synthesizeMissedSuggestions(
     suggestions.push({
       id: createId('sug'),
       role: 'product',
-      title: '🎯 Add Feature Flag Rollout & Customer Status Alerts',
-      reasonWhyMissed: 'Releasing to 100% of users on day 1 without a kill switch or proactive status alerts increases support tickets.',
+      title: '🎯 Start with Small Pilot Group & Send Status Updates',
+      reasonWhyMissed: 'Launching to everyone at once without a small pilot or clear email/in-app status updates creates extra support tickets.',
       impact: 'Medium',
       applied: false,
       targetKind: 'risk',
-      payloadText: 'Ship behind a quick toggle/feature flag for staged rollout and send plain-language status updates at each milestone.'
+      payloadText: 'Roll out to a small pilot team first with an easy on/off switch and notify users clearly whenever status changes.'
     });
   }
 
@@ -403,7 +402,7 @@ export function applySuggestionToBrd(doc: BrdDocument, suggestionId: string): {
       title: sug.title,
       description: sug.payloadText,
       priority: sug.impact === 'High' ? 'Must Have' : 'Should Have',
-      acceptanceCriteria: `Given an active user or reviewer, when "${sug.title}" is triggered, then ${sug.payloadText}`,
+      acceptanceCriteria: `How to verify: When "${sug.title}" is tested, ${sug.payloadText}`,
       status: 'Proposed'
     });
     next.enabledSections.functionalRequirements = true;
@@ -413,8 +412,8 @@ export function applySuggestionToBrd(doc: BrdDocument, suggestionId: string): {
       role: sug.role,
       ruleTitle: sug.title,
       plainLanguageRule: sug.payloadText,
-      exceptionHandling: 'Escalate overrides to role head with logged reason.',
-      slaOrThreshold: sug.impact === 'High' ? 'Mandatory Gate' : 'Standard Control'
+      exceptionHandling: 'Escalate special exceptions to the department head with written reason.',
+      slaOrThreshold: sug.impact === 'High' ? 'Required Rule' : 'Standard Guideline'
     });
     next.enabledSections.governance = true;
   } else if (sug.targetKind === 'scenario') {
@@ -423,7 +422,7 @@ export function applySuggestionToBrd(doc: BrdDocument, suggestionId: string): {
       code: formatCode('SC', next.scenarios.length),
       category: 'Edge Case',
       title: sug.title,
-      trigger: 'Edge condition encountered during live user flow.',
+      trigger: 'Everyday edge situation during normal usage.',
       expectedBehavior: sug.payloadText,
       nonTechSummary: sug.payloadText,
       ownerRole: sug.role

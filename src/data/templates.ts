@@ -218,38 +218,38 @@ export function enabledSectionsForDepth(depth: BrdDepth): Record<SectionId, bool
 export const STANDARD_NFR_PRESETS: Omit<NonFunctionalRequirement, 'id' | 'code'>[] = [
   {
     category: 'Performance',
-    requirement: 'Core user actions and API reads must respond within target p95 latency under peak load.',
-    targetMetric: 'p95 < 300ms API / < 1.5s page load',
+    requirement: 'Everyday actions and page loads must feel fast and responsive, even during busy peak hours.',
+    targetMetric: 'Instant button response (under 1.5s page load)',
     priority: 'Must Have'
   },
   {
     category: 'Security',
-    requirement: 'All data in transit and at rest encrypted; role-based access control and input sanitization enforced.',
-    targetMetric: 'TLS 1.3 + AES-256 + OWASP Top 10 pass',
+    requirement: 'All customer information is kept private and protected so only authorized team members can view or change it.',
+    targetMetric: 'Protected private data & strict role-based team access',
     priority: 'Must Have'
   },
   {
     category: 'Availability',
-    requirement: 'Production service maintains high availability with automated health checks and graceful degradation.',
-    targetMetric: '99.9% monthly uptime SLA',
+    requirement: 'The system must stay reliably open during business and peak hours with automatic backup protection.',
+    targetMetric: '99.9% monthly uptime (under 45 mins downtime/month)',
     priority: 'Must Have'
   },
   {
     category: 'Accessibility',
-    requirement: 'All interactive workflows support keyboard navigation, ARIA semantics, and sufficient color contrast.',
-    targetMetric: 'WCAG 2.1 Level AA compliant',
+    requirement: 'Clear readable text, high-contrast buttons, and easy keyboard navigation for every user.',
+    targetMetric: 'Readable, clear, and accessible across desktop & mobile',
     priority: 'Should Have'
   },
   {
     category: 'Observability',
-    requirement: 'Structured logs, error tracking, and key funnel telemetry events emitted for all critical flows.',
-    targetMetric: '100% critical path event coverage + alerts',
+    requirement: 'Managers can see daily completion rates, drop-offs, and errors in a clear summary report.',
+    targetMetric: '100% key step tracking & instant alert on failed submissions',
     priority: 'Should Have'
   },
   {
     category: 'Compliance',
-    requirement: 'Audit trail records actor, timestamp, and before/after values for sensitive business changes.',
-    targetMetric: 'Immutable audit log retained 365 days',
+    requirement: 'Every approval, rejection, or edit is saved with who did it, when, and why.',
+    targetMetric: 'Complete 1-year history of every change & approval',
     priority: 'Should Have'
   }
 ];
@@ -313,7 +313,7 @@ function baseDocument(
       department: overrides.metadata?.department || 'Product Management',
       targetLaunchDate: overrides.targetLaunchDate || overrides.metadata?.targetLaunchDate || futureIsoDate(30),
       lastUpdated: today,
-      tags: overrides.metadata?.tags || ['PRD/BRD', 'Agentic Studio']
+      tags: overrides.metadata?.tags || ['Business Spec', 'Ready for Review']
     },
     executiveSummary: execSummary,
     objectives: overrides.objectives || [],
@@ -338,7 +338,7 @@ function baseDocument(
         version: '1.0',
         date: today,
         author: overrides.owner || 'Product Manager',
-        summary: 'Initial BRD draft created.'
+        summary: 'Initial draft prepared for cross-team review.'
       }
     ]
   };
@@ -349,7 +349,7 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
     id: 'saas-feature',
     name: 'SaaS B2B Feature Launch',
     category: 'B2B / SaaS',
-    tagline: 'End-to-end feature specification with RBAC, telemetry, KPIs, and phased rollout.',
+    tagline: 'Simple approval setup with clear team roles, alerts, and business goals.',
     estimatedMinutes: 3,
     build: (opts) =>
       baseDocument('saas-feature', {
@@ -364,31 +364,31 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           department: 'Product & Platform',
           targetLaunchDate: opts?.targetLaunchDate || futureIsoDate(28),
           lastUpdated: todayIsoDate(),
-          tags: ['SaaS', 'Enterprise', 'High Priority']
+          tags: ['SaaS', 'Approvals', 'High Priority']
         },
         executiveSummary: {
           problemStatement:
-            'Mid-market and enterprise customers currently rely on manual email and Slack handoffs for multi-step approvals, causing 38% longer cycle times and lost audit history.',
+            'Right now, teams approve requests over messy email threads and chat messages. Approvals take 38% longer than needed, and no one can easily see who approved what.',
           proposedSolution:
-            'Deliver a configurable no-code approval rule builder with role-based approver routing, instant Slack/email notifications, and immutable audit logs inside the workspace.',
+            'Give team admins a simple screen to set approval rules by role or amount, send instant email/Slack reminders, and keep a clean record of every approval.',
           businessValue:
-            'Unblocks $420K in late-stage enterprise expansion pipeline and reduces customer onboarding support tickets by an estimated 30%.',
+            'Helps close $420K in upcoming enterprise deals and cuts customer support follow-up questions by roughly 30%.',
           urgencyDriver:
-            'Required ahead of Q3 enterprise renewals for three flagship accounts.'
+            'Needed before Q3 contract renewals for three key enterprise clients.'
         },
         objectives: [
           {
             id: createId('obj'),
-            objective: 'Accelerate customer approval cycle duration',
-            kpiMetric: 'Median time from request submission to final decision',
+            objective: 'Speed up approval turnaround time',
+            kpiMetric: 'Typical time from submitting a request to final decision',
             baseline: '26 hours',
-            target: '< 4 hours',
-            timeframe: 'Within 60 days post-GA'
+            target: 'Under 4 hours',
+            timeframe: 'Within 60 days after launch'
           },
           {
             id: createId('obj'),
-            objective: 'Drive enterprise expansion adoption',
-            kpiMetric: '% of Enterprise workspaces with >=1 active approval rule',
+            objective: 'Increase adoption across large accounts',
+            kpiMetric: 'Share of Enterprise workspaces with at least 1 active rule',
             baseline: '0%',
             target: '65% adoption',
             timeframe: 'End of Quarter'
@@ -405,24 +405,24 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           },
           {
             id: createId('stk'),
-            name: 'Staff Platform Engineer',
-            role: 'Tech Lead',
-            department: 'Engineering',
+            name: 'Delivery Lead',
+            role: 'Build & Delivery Lead',
+            department: 'Product Delivery',
             raci: 'Responsible',
             signOffStatus: 'Pending'
           },
           {
             id: createId('stk'),
-            name: 'Enterprise Security Lead',
-            role: 'Security Reviewer',
-            department: 'Security & Compliance',
+            name: 'Compliance & Risk Head',
+            role: 'Policy & Safety Reviewer',
+            department: 'Risk & Compliance',
             raci: 'Consulted',
             signOffStatus: 'Pending'
           },
           {
             id: createId('stk'),
             name: 'VP Customer Success',
-            role: 'Go-to-Market Sponsor',
+            role: 'Customer Launch Sponsor',
             department: 'Customer Success',
             raci: 'Informed',
             signOffStatus: 'Pending'
@@ -431,34 +431,34 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
         inScope: [
           {
             id: createId('in'),
-            item: 'Visual rule builder supporting single and sequential 2-step approver chains',
-            rationale: 'Covers 90% of enterprise governance needs for launch',
+            item: 'Easy visual setup for 1-step or 2-step team approval rules',
+            rationale: 'Covers 90% of everyday company sign-off needs at launch',
             phase: 'Phase 1 (GA)'
           },
           {
             id: createId('in'),
-            item: 'Email and in-app action notifications with one-click Approve/Reject',
-            rationale: 'Eliminates context switching for executive approvers',
+            item: 'Instant email and app alerts with one-click Approve or Reject',
+            rationale: 'Lets busy managers approve in seconds without digging through emails',
             phase: 'Phase 1 (GA)'
           },
           {
             id: createId('in'),
-            item: 'Exportable CSV/JSON audit trail of every approval decision',
-            rationale: 'Mandatory for SOC2 customer compliance',
+            item: 'Downloadable spreadsheet record of every approval decision',
+            rationale: 'Needed for client audits and internal compliance checks',
             phase: 'Phase 1 (GA)'
           }
         ],
         outOfScope: [
           {
             id: createId('out'),
-            item: 'Parallel conditional branching with custom JavaScript expressions',
-            rationale: 'High complexity; deferred to Phase 2 based on adoption data',
+            item: 'Complex multi-branch custom formula rules',
+            rationale: 'Too complex for Day 1; planned for Phase 2 once simple rules are live',
             phase: 'Phase 2'
           },
           {
             id: createId('out'),
-            item: 'Native Microsoft Teams interactive adaptive cards',
-            rationale: 'API review pending; email/Slack covers initial launch accounts',
+            item: 'Interactive approval cards inside Microsoft Teams',
+            rationale: 'Email and Slack already cover our launch customers',
             phase: 'Backlog'
           }
         ],
@@ -466,16 +466,16 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('per'),
             personaName: 'Workspace Admin (Maya)',
-            roleDescription: 'IT / Operations Admin configuring organizational governance.',
-            painPoints: 'Cannot enforce consistent approvals across teams without spreadsheets.',
-            primaryFlow: '1. Open Settings -> Workflows -> 2. Select trigger event -> 3. Assign approver roles -> 4. Test & Activate.'
+            roleDescription: 'Operations or IT Admin who sets up team approval policies.',
+            painPoints: 'Cannot enforce consistent approvals across teams without manual spreadsheets.',
+            primaryFlow: '1. Open Settings -> Workflows -> 2. Pick when approval is needed -> 3. Assign approver roles -> 4. Test & Turn On.'
           },
           {
             id: createId('per'),
             personaName: 'Executive Approver (David)',
-            roleDescription: 'Department head reviewing budget or publishing requests.',
-            painPoints: 'Misses buried emails and dislikes logging in for routine sign-offs.',
-            primaryFlow: '1. Receive notification summary -> 2. Inspect diff & requester context -> 3. Click Approve or Request Changes.'
+            roleDescription: 'Department head reviewing budget or launch requests.',
+            painPoints: 'Misses buried emails and dislikes extra steps for simple approvals.',
+            primaryFlow: '1. Open reminder alert -> 2. Check amount & requester details -> 3. Click Approve or Reject with reason.'
           }
         ],
         functionalRequirements: [
@@ -485,10 +485,10 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
             module: 'Rule Engine',
             title: 'Create and edit approval workflows',
             description:
-              'Workspace Admins can create, enable, disable, and reorder approval rules scoped by workspace team or threshold.',
+              'Workspace Admins can create, turn on/off, and reorder approval rules by team or request amount.',
             priority: 'Must Have',
             acceptanceCriteria:
-              'Given an authenticated Workspace Admin, when they define a trigger and at least one valid approver and click Publish, then subsequent matching requests automatically enter Pending Approval state.',
+              'Given an authorized Workspace Admin, when they set a rule trigger, pick at least one approver, and click Publish, then new matching requests automatically go to Pending Approval.',
             status: 'Approved'
           },
           {
@@ -497,34 +497,34 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
             module: 'Approvals UI',
             title: 'Approve or reject with mandatory reason on rejection',
             description:
-              'Designated approvers can approve immediately or reject with a required comment explaining required edits.',
+              'Assigned approvers can approve right away or reject with a required note explaining what needs to change.',
             priority: 'Must Have',
             acceptanceCriteria:
-              'Given a pending approval request, when an approver selects Reject without a comment, then submission is blocked with a validation message; when a comment is provided, status changes to Rejected and requester is notified.',
+              'Given a pending request, when an approver clicks Reject without typing a reason, then the screen asks for a reason first; once a reason is added, it marks Rejected and notifies the requester.',
             status: 'Proposed'
           },
           {
             id: createId('fr'),
             code: 'FR-003',
             module: 'Notifications',
-            title: 'Automated escalation reminder after SLA window',
+            title: 'Automatic follow-up reminder after 24 hours',
             description:
-              'Send a reminder notification after 24 hours of inactivity and allow fallback approver override by Admin.',
+              'Send a polite reminder after 24 hours of waiting and let an Admin step in with a backup approver if someone is on leave.',
             priority: 'Should Have',
             acceptanceCriteria:
-              'Given a request unanswered for 24h, when the scheduler runs, then a single reminder is dispatched to the current approver without duplicating prior reminders.',
+              'Given a request waiting over 24 hours, when the daily check runs, then one reminder is sent to the current approver without flooding their inbox.',
             status: 'Proposed'
           },
           {
             id: createId('fr'),
             code: 'FR-004',
             module: 'Governance',
-            title: 'Immutable approval audit log',
+            title: 'Permanent approval history log',
             description:
-              'Record every submission, reassignment, approval, and rejection with UTC timestamp, actor ID, and rationale.',
+              'Save every submission, reassignment, approval, and rejection with exact date/time, person, and note.',
             priority: 'Must Have',
             acceptanceCriteria:
-              'Given any approval state transition, when saved, then an append-only audit event is persisted and exportable to CSV by Admins.',
+              'Given any approval decision, when saved, then a tamper-proof history line is kept and Admins can download it to Excel/CSV anytime.',
             status: 'Proposed'
           }
         ],
@@ -533,16 +533,16 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
             id: createId('nfr'),
             code: 'NFR-001',
             category: 'Performance',
-            requirement: 'Approval queue load and state transition API latency.',
-            targetMetric: 'p95 < 250ms under 500 concurrent requests',
+            requirement: 'Approval inbox opens quickly and decisions save right away, even at peak times.',
+            targetMetric: 'Page opens in under 1.5s and saves within 1 click',
             priority: 'Must Have'
           },
           {
             id: createId('nfr'),
             code: 'NFR-002',
             category: 'Security',
-            requirement: 'Prevent self-approval bypass and enforce strict tenant isolation.',
-            targetMetric: 'Zero cross-tenant access; server-side RBAC check on all endpoints',
+            requirement: 'Requesters cannot approve their own requests, and each company only sees its own data.',
+            targetMetric: '100% separate approver check & strict company privacy',
             priority: 'Must Have'
           }
         ],
@@ -550,14 +550,14 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('dep'),
             kind: 'Dependency',
-            description: 'Existing Notification Service supports transactional email templates with signed action tokens.',
-            owner: 'Platform Infra Team',
+            description: 'Existing email alert setup supports one-click approval links securely.',
+            owner: 'Operations Systems Team',
             impact: 'High'
           },
           {
             id: createId('dep'),
             kind: 'Assumption',
-            description: 'Enterprise customers already maintain accurate user roles via SCIM or manual admin assignment.',
+            description: 'Team managers and admins keep user roles up to date in Workspace Settings.',
             owner: 'Product Management',
             impact: 'Medium'
           }
@@ -566,45 +566,45 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('rsk'),
             code: 'RSK-001',
-            description: 'Approver leaves company or goes on PTO, stalling critical customer workflows.',
+            description: 'An approver leaves or goes on leave, which could hold up urgent requests.',
             likelihood: 'Medium',
             impact: 'High',
-            mitigation: 'Provide Workspace Admin emergency override and fallback delegate assignment.',
+            mitigation: 'Let Admins assign a backup approver or step in with an emergency approval.',
             owner: 'Lead Product Manager'
           },
           {
             id: createId('rsk'),
             code: 'RSK-002',
-            description: 'Notification fatigue causes high-volume approvers to ignore pending items.',
+            description: 'Too many alerts make busy managers ignore incoming approval reminders.',
             likelihood: 'Medium',
             impact: 'Medium',
-            mitigation: 'Support batched daily digest option alongside urgent real-time alerts.',
+            mitigation: 'Offer a clean daily summary email option alongside urgent one-off alerts.',
             owner: 'UX Design'
           }
         ],
         timeline: [
           {
             id: createId('ms'),
-            phase: 'Phase 1: Spec & Design Sign-off',
-            deliverable: 'Approved BRD, Figma prototypes, and API contract',
+            phase: 'Phase 1: Business & Screen Sign-off',
+            deliverable: 'Approved BRD and interactive screen walkthrough with Ops & Compliance',
             targetDate: futureIsoDate(7),
             owner: opts?.owner || 'Lead Product Manager',
             status: 'In Progress'
           },
           {
             id: createId('ms'),
-            phase: 'Phase 2: Core Build & QA',
-            deliverable: 'Rule engine, approval queue UI, audit log, and E2E tests',
+            phase: 'Phase 2: Build & Team Testing',
+            deliverable: 'Working rule setup, approval inbox, history export, and full QA',
             targetDate: futureIsoDate(21),
-            owner: 'Engineering Lead',
+            owner: 'Delivery Lead',
             status: 'Not Started'
           },
           {
             id: createId('ms'),
-            phase: 'Phase 3: Beta & GA Launch',
-            deliverable: '3 design-partner pilot rollout followed by 100% Enterprise GA',
+            phase: 'Phase 3: Pilot & Full Launch',
+            deliverable: 'Early trial with 3 customer teams followed by full rollout',
             targetDate: opts?.targetLaunchDate || futureIsoDate(28),
-            owner: 'Product & CS',
+            owner: 'Product & Customer Success',
             status: 'Not Started'
           }
         ],
@@ -612,74 +612,74 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('app'),
             approver: 'VP of Product',
-            role: 'Executive Sponsor',
+            role: 'Business Sponsor',
             status: 'Pending',
             date: '',
-            comments: 'Pending scope alignment with Q3 enterprise commitments.'
+            comments: 'Reviewing launch timing for key Q3 client accounts.'
           },
           {
             id: createId('app'),
-            approver: 'Engineering Manager',
-            role: 'Delivery Lead',
+            approver: 'Delivery Manager',
+            role: 'Operations & Build Lead',
             status: 'Pending',
             date: '',
-            comments: 'Reviewing notification service capacity.'
+            comments: 'Checking email alert volume capacity.'
           }
         ]
       })
   },
   {
     id: 'api-integration',
-    name: 'API & Webhook Integration',
-    category: 'Platform / API',
-    tagline: 'Partner or internal system integration covering schemas, auth, retries, and SLAs.',
+    name: 'Partner & System Auto-Sync',
+    category: 'System Sync',
+    tagline: 'Automatic real-time updates between partner, sales, and finance billing tools.',
     estimatedMinutes: 3,
     build: (opts) =>
       baseDocument('api-integration', {
         ...opts,
         metadata: {
           docCode: 'BRD-2026-204',
-          title: opts?.title || 'Real-Time CRM & ERP Webhook Synchronization',
+          title: opts?.title || 'Real-Time Sales & Finance Billing Auto-Sync',
           projectName: opts?.projectName || 'Unified Data Sync Bridge',
           version: '1.0',
           status: 'Urgent',
-          owner: opts?.owner || 'Platform PM',
-          department: 'Integrations & Core API',
+          owner: opts?.owner || 'Operations Product Manager',
+          department: 'Finance & Operations Systems',
           targetLaunchDate: opts?.targetLaunchDate || futureIsoDate(21),
           lastUpdated: todayIsoDate(),
-          tags: ['API', 'Webhooks', 'Urgent']
+          tags: ['Auto-Sync', 'Finance Ops', 'Urgent']
         },
         executiveSummary: {
           problemStatement:
-            'Nightly batch CSV imports introduce up to 24-hour data lag between CRM deals and billing ERP records, causing manual reconciliation errors.',
+            'Right now, teams upload spreadsheets once every night, so billing records sit up to 24 hours behind closed sales deals and Finance has to fix mismatches by hand.',
           proposedSolution:
-            'Implement event-driven webhook ingestion with HMAC verification, idempotency keys, exponential backoff retries, and a dead-letter replay queue.',
+            'Connect our sales system and finance billing tool so updates flow across automatically within seconds, with built-in duplicate protection and a simple Retry Desk if a transfer ever fails.',
           businessValue:
-            'Eliminates ~15 hours/week of finance ops manual reconciliation and cuts invoice issuance delay from 24 hours to under 60 seconds.',
-          urgencyDriver: 'Finance close automation target for month-end billing.'
+            'Saves roughly 15 hours a week of manual Finance checking and sends customer invoices within 1 minute instead of the next day.',
+          urgencyDriver: 'Needed to automate month-end billing close on time.'
         },
         objectives: [
           {
             id: createId('obj'),
-            objective: 'Near real-time synchronization latency',
-            kpiMetric: 'Event publish to ERP acknowledgement time',
-            baseline: '24 hours (batch)',
-            target: '< 60 seconds (p99)',
-            timeframe: 'At GA Launch'
+            objective: 'Keep sales and billing updated in real time',
+            kpiMetric: 'Time from closing a deal to creating the invoice record',
+            baseline: '24 hours (overnight upload)',
+            target: 'Under 60 seconds',
+            timeframe: 'At Launch'
           },
           {
             id: createId('obj'),
-            objective: 'Zero silent event loss',
-            kpiMetric: '% of failed events automatically retried or surfaced in DLQ',
-            baseline: 'Unmonitored',
-            target: '100% visibility & replay',
+            objective: 'Never lose or silently miss a deal update',
+            kpiMetric: 'Share of failed updates automatically retried or shown in Retry Desk',
+            baseline: 'Not tracked',
+            target: '100% visible & recoverable',
             timeframe: 'Ongoing'
           }
         ],
         stakeholders: [
           {
             id: createId('stk'),
-            name: opts?.owner || 'Platform PM',
+            name: opts?.owner || 'Operations Product Manager',
             role: 'Product Lead',
             department: 'Product',
             raci: 'Accountable',
@@ -687,16 +687,16 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           },
           {
             id: createId('stk'),
-            name: 'Backend Integrations Lead',
-            role: 'Architect',
-            department: 'Engineering',
+            name: 'Systems Delivery Lead',
+            role: 'Integration Lead',
+            department: 'Product Delivery',
             raci: 'Responsible',
             signOffStatus: 'Pending'
           },
           {
             id: createId('stk'),
             name: 'Finance Systems Manager',
-            role: 'Business Owner',
+            role: 'Finance Approver',
             department: 'Finance Ops',
             raci: 'Consulted',
             signOffStatus: 'Pending'
@@ -705,55 +705,55 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
         inScope: [
           {
             id: createId('in'),
-            item: 'Signed HMAC-SHA256 webhook receiver for DealWon and AccountUpdated events',
-            rationale: 'Primary revenue-impacting entities',
+            item: 'Verified automatic updates whenever a deal is won or account details change',
+            rationale: 'Covers all updates that directly affect customer invoices',
             phase: 'Phase 1'
           },
           {
             id: createId('in'),
-            item: 'Idempotency store and automated exponential retry (up to 5 attempts)',
-            rationale: 'Prevents duplicate invoices during transient outages',
+            item: 'Duplicate-safe saving and up to 5 automatic retries if partner system is busy',
+            rationale: 'Stops duplicate invoices even if a message is sent twice',
             phase: 'Phase 1'
           }
         ],
         outOfScope: [
           {
             id: createId('out'),
-            item: 'Bi-directional sync of historical closed-lost opportunities older than 12 months',
-            rationale: 'Low ROI; legacy records remain archived',
+            item: 'Two-way sync of lost deals older than 12 months',
+            rationale: 'Low business need; older records stay safely archived',
             phase: 'Out of Scope'
           }
         ],
         personasFlows: [
           {
             id: createId('per'),
-            personaName: 'Ops Engineer (Priya)',
-            roleDescription: 'Monitors sync health and replays failed payloads.',
-            painPoints: 'No visibility when partner API throttles requests.',
-            primaryFlow: '1. Receive Pager/Slack alert on DLQ spike -> 2. Inspect payload & error code -> 3. Click Replay after fix.'
+            personaName: 'Finance Ops Specialist (Priya)',
+            roleDescription: 'Watches daily billing sync health and clears any stuck updates.',
+            painPoints: 'Currently finds out days later when an account fails to copy over.',
+            primaryFlow: '1. Receive alert if an update stalls -> 2. Check simple error reason -> 3. Click Retry Now once fixed.'
           }
         ],
         functionalRequirements: [
           {
             id: createId('fr'),
             code: 'FR-001',
-            module: 'Webhook Ingestion',
-            title: 'Signature & schema validation',
-            description: 'Verify HMAC signature header and validate JSON payload against versioned schema.',
+            module: 'Security & Verification',
+            title: 'Verify sender identity and check required fields',
+            description: 'Only accept trusted partner updates that include valid deal ID, amount, and customer name.',
             priority: 'Must Have',
             acceptanceCriteria:
-              'Given a request with invalid HMAC signature or missing eventId, when received, then API rejects with HTTP 401/400 and logs security telemetry without mutating state.',
+              'Given an unverified request or missing deal ID, when received, then it is safely blocked, logged for review, and never changes billing records.',
             status: 'Proposed'
           },
           {
             id: createId('fr'),
             code: 'FR-002',
             module: 'Reliability',
-            title: 'Idempotent processing & Dead Letter Queue',
-            description: 'Deduplicate repeated deliveries using eventId and move exhausted retries to DLQ with replay UI.',
+            title: 'Stop duplicate invoices & show Failed Updates Retry Desk',
+            description: 'Ignore repeat copies of the same update and list any unresolved items on an Ops Retry screen.',
             priority: 'Must Have',
             acceptanceCriteria:
-              'Given an already processed eventId, when redelivered, then system returns HTTP 200 OK without creating duplicate ERP records.',
+              'Given the same deal update arriving twice, when checked, then the system keeps the single existing invoice cleanly without creating a duplicate.',
             status: 'Proposed'
           }
         ],
@@ -762,16 +762,16 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
             id: createId('nfr'),
             code: 'NFR-001',
             category: 'Scalability',
-            requirement: 'Handle burst webhook traffic during bulk CRM imports.',
-            targetMetric: '200 events/sec sustained via queue buffering',
+            requirement: 'Handle sudden spikes during end-of-month bulk deal closings without slowing down.',
+            targetMetric: 'Up to 200 updates/sec processed smoothly in queue order',
             priority: 'Must Have'
           },
           {
             id: createId('nfr'),
             code: 'NFR-002',
             category: 'Security',
-            requirement: 'Rotate webhook secrets with dual-key grace window.',
-            targetMetric: 'Zero-downtime secret rotation',
+            requirement: 'Allow seamless update of partner access keys without pausing live sync.',
+            targetMetric: 'Zero downtime when rotating partner credentials',
             priority: 'Should Have'
           }
         ],
@@ -779,7 +779,7 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('dep'),
             kind: 'Dependency',
-            description: 'Partner ERP sandbox environment credentials provisioned by Finance Ops.',
+            description: 'Test access to our Finance billing test environment ready from Finance Ops.',
             owner: 'Finance Ops',
             impact: 'High'
           }
@@ -788,36 +788,36 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('rsk'),
             code: 'RSK-001',
-            description: 'Target ERP API rate limits drop sync requests during bulk updates.',
+            description: 'Partner billing tool slows down when many updates are sent at once.',
             likelihood: 'High',
             impact: 'Medium',
-            mitigation: 'Implement token-bucket rate limiter on outbound worker queue.',
-            owner: 'Backend Lead'
+            mitigation: 'Send updates at a steady controlled pace and auto-retry any busy responses.',
+            owner: 'Systems Delivery Lead'
           }
         ],
         timeline: [
           {
             id: createId('ms'),
-            phase: 'Phase 1: Contract & Sandbox',
-            deliverable: 'OpenAPI/Webhook schema freeze and sandbox handshake',
+            phase: 'Phase 1: Rules & Test Setup',
+            deliverable: 'Field mapping signed off by Finance Ops and live test connection working',
             targetDate: futureIsoDate(7),
-            owner: 'Backend Lead',
+            owner: 'Systems Delivery Lead',
             status: 'In Progress'
           },
           {
             id: createId('ms'),
-            phase: 'Phase 2: Production Cutover',
-            deliverable: 'Shadow run verification and full switch-over',
+            phase: 'Phase 2: Live Switch-Over',
+            deliverable: 'Full real-time sync checked against 3 days of real deals before launch',
             targetDate: opts?.targetLaunchDate || futureIsoDate(21),
-            owner: 'Platform PM',
+            owner: 'Operations Product Manager',
             status: 'Not Started'
           }
         ],
         approvals: [
           {
             id: createId('app'),
-            approver: 'Director of Engineering',
-            role: 'Technical Approver',
+            approver: 'Head of Finance Operations',
+            role: 'Business Approver',
             status: 'Pending',
             date: '',
             comments: ''
@@ -827,74 +827,74 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
   },
   {
     id: 'ai-copilot',
-    name: 'AI / Copilot Feature',
-    category: 'AI & Automation',
-    tagline: 'LLM-powered capability with prompt guardrails, eval metrics, fallback, and cost SLAs.',
+    name: 'Smart Support Draft Helper',
+    category: 'Customer Experience',
+    tagline: 'Helps support teams read long tickets faster and draft policy-accurate replies.',
     estimatedMinutes: 3,
     build: (opts) =>
       baseDocument('ai-copilot', {
         ...opts,
         metadata: {
           docCode: 'BRD-2026-305',
-          title: opts?.title || 'AI Support Ticket Triage & Draft Assistant',
-          projectName: opts?.projectName || 'Agent Copilot v1',
+          title: opts?.title || 'Smart Support Summary & Reply Helper',
+          projectName: opts?.projectName || 'Agent Helper Desk v1',
           version: '1.0',
           status: 'Draft',
-          owner: opts?.owner || 'AI Product Manager',
-          department: 'AI Products',
+          owner: opts?.owner || 'Customer Experience PM',
+          department: 'Customer Support',
           targetLaunchDate: opts?.targetLaunchDate || futureIsoDate(35),
           lastUpdated: todayIsoDate(),
-          tags: ['AI', 'Copilot', 'Guardrails']
+          tags: ['Support', 'Productivity', 'Policy Guardrails']
         },
         executiveSummary: {
           problemStatement:
-            'Support agents spend 45% of handle time reading long customer threads and searching scattered KB articles before drafting responses.',
+            'Support agents spend almost half their time reading long back-and-forth customer messages and hunting through policy docs before writing a reply.',
           proposedSolution:
-            'Embed an in-context AI Copilot that summarizes ticket history, predicts urgency/category, and proposes citation-backed reply drafts with human-in-the-loop review.',
+            'Add a clean side helper inside the support screen that summarizes the customer issue in 3 bullets and suggests a policy-checked draft reply for the agent to review and send.',
           businessValue:
-            'Reduces Average Handle Time (AHT) by 30% and improves First Contact Resolution without compromising brand accuracy.',
-          urgencyDriver: 'Peak seasonal ticket volume spike expected next month.'
+            'Cuts average ticket handling time by 30% and helps more customers get the right answer on their very first reply.',
+          urgencyDriver: 'Seasonal surge in support messages expected next month.'
         },
         objectives: [
           {
             id: createId('obj'),
-            objective: 'Improve support efficiency',
-            kpiMetric: 'Average Handle Time (AHT) per Tier-1/2 ticket',
+            objective: 'Help agents resolve customer questions faster',
+            kpiMetric: 'Average handling time per customer ticket',
             baseline: '11.4 minutes',
-            target: '< 8.0 minutes',
-            timeframe: '45 days post-rollout'
+            target: 'Under 8.0 minutes',
+            timeframe: '45 days after launch'
           },
           {
             id: createId('obj'),
-            objective: 'Ensure draft usefulness',
-            kpiMetric: 'Agent acceptance rate (sent as-is or with minor edits)',
-            baseline: 'N/A',
-            target: '>= 70%',
+            objective: 'Make suggested drafts genuinely helpful',
+            kpiMetric: 'Share of suggested replies agents use as-is or with light edits',
+            baseline: 'New feature',
+            target: '70% or higher',
             timeframe: 'First 30 days'
           }
         ],
         stakeholders: [
           {
             id: createId('stk'),
-            name: opts?.owner || 'AI Product Manager',
-            role: 'PM Lead',
-            department: 'AI Products',
+            name: opts?.owner || 'Customer Experience PM',
+            role: 'Product Lead',
+            department: 'Customer Experience',
             raci: 'Accountable',
             signOffStatus: 'Approved'
           },
           {
             id: createId('stk'),
-            name: 'ML / Applied AI Lead',
-            role: 'Model & Eval Owner',
-            department: 'Engineering',
+            name: 'Quality & Policy Lead',
+            role: 'Accuracy Reviewer',
+            department: 'Support Operations',
             raci: 'Responsible',
             signOffStatus: 'Pending'
           },
           {
             id: createId('stk'),
-            name: 'Trust & Legal Counsel',
-            role: 'Privacy & AI Policy',
-            department: 'Legal',
+            name: 'Legal & Privacy Lead',
+            role: 'Data Privacy Reviewer',
+            department: 'Legal & Compliance',
             raci: 'Consulted',
             signOffStatus: 'Pending'
           }
@@ -902,22 +902,22 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
         inScope: [
           {
             id: createId('in'),
-            item: 'Thread summarization + 1-click grounded draft reply with clickable KB citations',
-            rationale: 'Highest ROI with human confirmation gate',
+            item: '3-bullet ticket summary + one-click suggested reply linked to official Help articles',
+            rationale: 'Saves agent reading time while keeping humans in full control',
             phase: 'Phase 1'
           },
           {
             id: createId('in'),
-            item: 'PII redaction before model prompt dispatch',
-            rationale: 'Mandatory enterprise privacy safeguard',
+            item: 'Automatic hiding of sensitive personal details before generating drafts',
+            rationale: 'Mandatory customer privacy rule from Legal & Compliance',
             phase: 'Phase 1'
           }
         ],
         outOfScope: [
           {
             id: createId('out'),
-            item: 'Fully autonomous auto-sending replies without agent approval',
-            rationale: 'Brand & compliance risk requires human-in-the-loop in v1',
+            item: 'Sending replies to customers automatically without a human clicking Send',
+            rationale: 'Brand tone and refund compliance require agent review in Version 1',
             phase: 'Phase 2'
           }
         ],
@@ -925,32 +925,32 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('per'),
             personaName: 'Support Specialist (Alex)',
-            roleDescription: 'Handles 40+ customer tickets daily across billing and technical issues.',
-            painPoints: 'Re-reading 15-message escalations wastes critical SLA minutes.',
-            primaryFlow: '1. Open ticket -> 2. View 3-bullet AI summary -> 3. Click Insert Draft -> 4. Verify citation & Send.'
+            roleDescription: 'Handles 40+ customer tickets daily across billing and account questions.',
+            painPoints: 'Reading 15-message threads wastes precious response time.',
+            primaryFlow: '1. Open ticket -> 2. Read 3-bullet summary -> 3. Click Use Draft -> 4. Check linked policy & Send.'
           }
         ],
         functionalRequirements: [
           {
             id: createId('fr'),
             code: 'FR-001',
-            module: 'Copilot Panel',
-            title: 'Grounded draft generation with citations',
-            description: 'Generate editable draft replies strictly grounded in approved Help Center articles with source links.',
+            module: 'Helper Panel',
+            title: 'Suggested replies backed by approved policy links',
+            description: 'Show a draft reply only from approved company help pages and highlight which rule was used.',
             priority: 'Must Have',
             acceptanceCriteria:
-              'Given a ticket with matching KB context, when agent clicks Generate Draft, then a draft with >=1 verified source link renders within 4s; if no KB match exists, Copilot explicitly states low confidence.',
+              'Given a ticket matching an approved help policy, when the agent clicks Suggest Reply, then a clean editable draft with the policy link appears quickly; if no policy matches, it clearly says manual review needed.',
             status: 'Proposed'
           },
           {
             id: createId('fr'),
             code: 'FR-002',
             module: 'Safety & Fallback',
-            title: 'Graceful manual fallback and feedback capture',
-            description: 'Allow thumbs-up/down rating and seamless manual drafting if AI service times out.',
+            title: 'Never block normal replying + capture helpful/unhelpful vote',
+            description: 'Let agents type manually anytime if the helper is slow, and rate drafts with a quick thumbs-up/down.',
             priority: 'Must Have',
             acceptanceCriteria:
-              'Given an AI provider timeout (>6s), when generating a summary, then UI displays a non-blocking retry prompt and normal ticket composer remains 100% functional.',
+              'Given a slow connection or helper pause, when loading takes too long, then the normal reply box stays ready right away without interrupting the agent.',
             status: 'Proposed'
           }
         ],
@@ -959,16 +959,16 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
             id: createId('nfr'),
             code: 'NFR-001',
             category: 'Performance',
-            requirement: 'Streaming first token latency for interactive UX.',
-            targetMetric: 'TTFT < 1.2s; total draft < 4.5s',
+            requirement: 'Suggested summary and reply load smoothly without making agents wait.',
+            targetMetric: 'First text appears in under 1.5s; full draft ready in under 5s',
             priority: 'Must Have'
           },
           {
             id: createId('nfr'),
             code: 'NFR-002',
             category: 'Compliance',
-            requirement: 'Zero customer data retention or model training by third-party LLM provider.',
-            targetMetric: 'Signed DPA + zero-retention enterprise API tier',
+            requirement: 'Customer messages are never saved outside our company or used to train external systems.',
+            targetMetric: 'Signed privacy agreement with zero external data retention',
             priority: 'Must Have'
           }
         ],
@@ -976,8 +976,8 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('dep'),
             kind: 'Constraint',
-            description: 'Per-ticket inference cost must stay below $0.015 average.',
-            owner: 'AI Product Manager',
+            description: 'Average helper running cost stays under $0.015 per support ticket.',
+            owner: 'Customer Experience PM',
             impact: 'Medium'
           }
         ],
@@ -985,28 +985,28 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('rsk'),
             code: 'RSK-001',
-            description: 'Model hallucinates refund policy terms not present in current documentation.',
+            description: 'Draft reply mentions an outdated refund rule or wrong exception.',
             likelihood: 'Medium',
             impact: 'High',
-            mitigation: 'Enforce RAG grounding, golden eval suite (>95% faithfulness), and mandatory agent review.',
-            owner: 'ML Lead'
+            mitigation: 'Only pull from approved policy pages, test on 200 past tickets first, and always require agent review.',
+            owner: 'Quality & Policy Lead'
           }
         ],
         timeline: [
           {
             id: createId('ms'),
-            phase: 'Phase 1: Offline Eval & Redaction',
-            deliverable: '200-ticket benchmark eval passing >=90% accuracy',
+            phase: 'Phase 1: Accuracy & Privacy Check',
+            deliverable: '200 past-ticket quality review scoring 90%+ approved by Policy Lead',
             targetDate: futureIsoDate(14),
-            owner: 'ML Lead',
+            owner: 'Quality & Policy Lead',
             status: 'Not Started'
           },
           {
             id: createId('ms'),
-            phase: 'Phase 2: Pilot & Rollout',
-            deliverable: '20-agent pilot followed by full Support team launch',
+            phase: 'Phase 2: Pilot & Full Launch',
+            deliverable: '20-agent trial followed by full Support team rollout',
             targetDate: opts?.targetLaunchDate || futureIsoDate(35),
-            owner: 'AI Product Manager',
+            owner: 'Customer Experience PM',
             status: 'Not Started'
           }
         ],
@@ -1014,7 +1014,7 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('app'),
             approver: 'Head of Support',
-            role: 'Operational Sponsor',
+            role: 'Operations Sponsor',
             status: 'Pending',
             date: '',
             comments: ''
@@ -1026,7 +1026,7 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
     id: 'ecommerce-checkout',
     name: 'E-Commerce & Checkout',
     category: 'Commerce',
-    tagline: 'Conversion-focused checkout upgrade with multi-payment, promos, and PCI security.',
+    tagline: 'Simple 1-page checkout upgrade with quick wallet payments, promo checks, and card safety.',
     estimatedMinutes: 3,
     build: (opts) =>
       baseDocument('ecommerce-checkout', {
@@ -1045,21 +1045,21 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
         },
         executiveSummary: {
           problemStatement:
-            'Our 4-step mobile checkout experiences a 64% cart abandonment rate, driven primarily by forced account creation and slow address entry.',
+            'Over 64% of mobile shoppers leave our 4-step checkout without buying because it forces them to create an account and type out their full address.',
           proposedSolution:
-            'Introduce a streamlined single-page guest checkout featuring Apple Pay / Google Pay / UPI express wallets and real-time address autocomplete.',
+            'Launch a fast single-page guest checkout with Apple Pay, Google Pay, and UPI express buttons plus automatic address suggestions.',
           businessValue:
-            'Lifting mobile checkout completion by 6 percentage points generates an estimated $1.4M in incremental annualized GMV.',
-          urgencyDriver: 'Must ship ahead of upcoming holiday promotional campaign.'
+            'Turning just 6% more mobile visitors into completed orders adds roughly $1.4M in yearly sales.',
+          urgencyDriver: 'Needs to go live before the upcoming holiday sale campaign.'
         },
         objectives: [
           {
             id: createId('obj'),
-            objective: 'Increase mobile checkout conversion',
-            kpiMetric: 'Checkout initiation to completed order rate (Mobile)',
+            objective: 'Complete more mobile checkout orders',
+            kpiMetric: 'Share of shoppers starting checkout who complete their order',
             baseline: '36%',
-            target: '42%+',
-            timeframe: '30 days post-launch'
+            target: '42% or higher',
+            timeframe: '30 days after launch'
           }
         ],
         stakeholders: [
@@ -1074,8 +1074,8 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('stk'),
             name: 'Payments Lead',
-            role: 'Gateway & PCI Owner',
-            department: 'Engineering',
+            role: 'Payments & Safety Owner',
+            department: 'Finance & Payments',
             raci: 'Responsible',
             signOffStatus: 'Pending'
           }
@@ -1083,32 +1083,32 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
         inScope: [
           {
             id: createId('in'),
-            item: 'Guest single-page checkout with inline promo code validation',
-            rationale: 'Removes forced login friction',
+            item: 'Single-page guest checkout with instant promo code check',
+            rationale: 'Lets shoppers pay right away without creating a password',
             phase: 'Phase 1'
           },
           {
             id: createId('in'),
-            item: 'Express wallet buttons (Apple Pay, Google Pay) on cart & checkout top',
-            rationale: 'Sub-15-second checkout on mobile devices',
+            item: 'One-tap Apple Pay, Google Pay & UPI wallet buttons at top of checkout',
+            rationale: 'Lets mobile shoppers finish buying in under 15 seconds',
             phase: 'Phase 1'
           }
         ],
         outOfScope: [
           {
             id: createId('out'),
-            item: 'Split multi-address shipping within a single cart',
-            rationale: 'Represents <1.5% of orders; adds major tax/shipping complexity',
+            item: 'Splitting one cart across multiple delivery addresses',
+            rationale: 'Under 1.5% of orders need this; adds heavy tax and shipping rules',
             phase: 'Out of Scope'
           }
         ],
         personasFlows: [
           {
             id: createId('per'),
-            personaName: 'Mobile Impulse Shopper (Sara)',
-            roleDescription: 'Browsing on smartphone from social ad.',
-            painPoints: 'Abandons when asked to create a password or type billing details.',
-            primaryFlow: '1. Tap Buy Now -> 2. Select Express Wallet -> 3. Biometric confirm -> 4. Order confirmed.'
+            personaName: 'Mobile Shopper (Sara)',
+            roleDescription: 'Tap-and-buy customer visiting from an Instagram or Google ad.',
+            painPoints: 'Drops off whenever asked to set a password or type long billing details.',
+            primaryFlow: '1. Tap Buy Now -> 2. Pick Express Wallet -> 3. Confirm with Face/Touch ID -> 4. Order placed.'
           }
         ],
         functionalRequirements: [
@@ -1116,22 +1116,22 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
             id: createId('fr'),
             code: 'FR-001',
             module: 'Checkout UI',
-            title: 'Guest checkout without mandatory registration',
-            description: 'Allow shoppers to complete purchase using email + shipping address without setting a password.',
+            title: 'Guest checkout without forced account creation',
+            description: 'Let shoppers finish buying using just their email, delivery address, and payment method.',
             priority: 'Must Have',
             acceptanceCriteria:
-              'Given a non-logged-in shopper with >=1 item in cart, when they enter valid email, shipping address, and payment method, then order succeeds without account creation.',
+              'Given a shopper who is not signed in with items in cart, when they enter a valid email, address, and payment method, then the order completes smoothly without asking for a password.',
             status: 'Proposed'
           },
           {
             id: createId('fr'),
             code: 'FR-002',
             module: 'Payments',
-            title: 'Idempotent payment authorization & inventory lock',
-            description: 'Ensure double-taps on Pay never result in duplicate customer charges.',
+            title: 'Protect against accidental double charges',
+            description: 'Ensure double-tapping Pay Now never charges a customer twice for the same cart.',
             priority: 'Must Have',
             acceptanceCriteria:
-              'Given a rapid double click on Pay Now, when submitted, then button disables immediately and server enforces a unique checkout idempotency key.',
+              'Given a rapid double tap on Pay Now, when submitted, then the button locks immediately and the system only processes one single payment.',
             status: 'Proposed'
           }
         ],
@@ -1140,8 +1140,8 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
             id: createId('nfr'),
             code: 'NFR-001',
             category: 'Compliance',
-            requirement: 'Maintain PCI-DSS SAQ-A compliance via tokenized PSP elements.',
-            targetMetric: 'Zero raw card PAN touching application servers',
+            requirement: 'All card details are handled safely through our certified payment partner.',
+            targetMetric: 'Zero raw card numbers ever stored on our company screens or records',
             priority: 'Must Have'
           }
         ],
@@ -1149,7 +1149,7 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('dep'),
             kind: 'Dependency',
-            description: 'Payment Service Provider merchant domain verification complete for Apple Pay.',
+            description: 'Payment partner merchant approval completed for Apple Pay & Google Pay.',
             owner: 'Payments Lead',
             impact: 'High'
           }
@@ -1158,26 +1158,26 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('rsk'),
             code: 'RSK-001',
-            description: 'Third-party wallet SDK increases mobile page bundle weight and hurts LCP.',
+            description: 'Extra wallet buttons slow down mobile page loading on weaker connections.',
             likelihood: 'Medium',
             impact: 'Medium',
-            mitigation: 'Lazy-load wallet scripts only on cart/checkout routes with performance budget check.',
-            owner: 'Frontend Lead'
+            mitigation: 'Only load express wallet options once the shopper reaches the cart or checkout page.',
+            owner: 'UX & Frontend Lead'
           }
         ],
         timeline: [
           {
             id: createId('ms'),
-            phase: 'Phase 1: Checkout Build & Staging PSP Test',
-            deliverable: 'Full sandbox card + wallet E2E checkout',
+            phase: 'Phase 1: Build & Test Orders',
+            deliverable: 'End-to-end test orders passing for cards, wallets, and promo codes',
             targetDate: futureIsoDate(15),
-            owner: 'Engineering',
+            owner: 'Delivery Team',
             status: 'Not Started'
           },
           {
             id: createId('ms'),
-            phase: 'Phase 2: 10% -> 100% A/B Rollout',
-            deliverable: 'Conversion & error rate telemetry verified in prod',
+            phase: 'Phase 2: 10% -> 100% Gradual Rollout',
+            deliverable: 'Conversion lift and payment success rate verified live',
             targetDate: opts?.targetLaunchDate || futureIsoDate(25),
             owner: 'Commerce PM',
             status: 'Not Started'
@@ -1199,7 +1199,7 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
     id: 'mobile-app',
     name: 'Mobile App Feature',
     category: 'Mobile (iOS / Android)',
-    tagline: 'Native/cross-platform mobile spec covering offline states, push notifications, and store release.',
+    tagline: 'Simple mobile app spec covering offline saving, smart alerts, and app store launch.',
     estimatedMinutes: 3,
     build: (opts) =>
       baseDocument('mobile-app', {
@@ -1214,25 +1214,25 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           department: 'Mobile Apps',
           targetLaunchDate: opts?.targetLaunchDate || futureIsoDate(30),
           lastUpdated: todayIsoDate(),
-          tags: ['iOS', 'Android', 'Offline-First']
+          tags: ['iOS', 'Android', 'Offline-Ready']
         },
         executiveSummary: {
           problemStatement:
-            'Field users frequently lose connectivity in transit or remote sites, causing unsaved form loss and failed task updates.',
+            'Field staff often lose mobile signal inside warehouses or on the road, causing forms to freeze and typed updates to disappear.',
           proposedSolution:
-            'Add local encrypted draft caching with automatic background sync upon reconnect plus granular notification preferences.',
+            'Save work safely on the phone while offline and send it automatically once signal returns, paired with cleaner notification settings.',
           businessValue:
-            'Reduces field data loss complaints by 90% and improves daily active retention on mobile by 18%.',
-          urgencyDriver: 'Key requirement for upcoming national field-ops rollout.'
+            'Cuts lost field work complaints by 90% and boosts daily mobile app usage by 18%.',
+          urgencyDriver: 'Needed ahead of the nationwide field-operations rollout.'
         },
         objectives: [
           {
             id: createId('obj'),
-            objective: 'Eliminate offline submission failures',
-            kpiMetric: '% of offline-created records synced successfully upon reconnect',
+            objective: 'Stop losing work when mobile signal drops',
+            kpiMetric: 'Share of offline-saved updates synced properly once online',
             baseline: '0% (blocked offline)',
-            target: '99.5% auto-sync success',
-            timeframe: '30 days post-release'
+            target: '99.5% auto-saved & synced',
+            timeframe: '30 days after release'
           }
         ],
         stakeholders: [
@@ -1248,7 +1248,7 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
             id: createId('stk'),
             name: 'iOS & Android Lead',
             role: 'Mobile Lead',
-            department: 'Engineering',
+            department: 'Product Delivery',
             raci: 'Responsible',
             signOffStatus: 'Pending'
           }
@@ -1256,16 +1256,16 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
         inScope: [
           {
             id: createId('in'),
-            item: 'Local queue for pending mutations with visible Syncing/Offline banner',
-            rationale: 'Clear user trust while disconnected',
+            item: 'Save offline updates on the device with a clear "Saved on Phone / Syncing" badge',
+            rationale: 'Gives field teams confidence that their work is safe',
             phase: 'Phase 1'
           }
         ],
         outOfScope: [
           {
             id: createId('out'),
-            item: 'Peer-to-peer Bluetooth sync between nearby devices',
-            rationale: 'Not justified by field connectivity telemetry',
+            item: 'Direct phone-to-phone Bluetooth sharing between staff nearby',
+            rationale: 'Not needed based on current field usage feedback',
             phase: 'Out of Scope'
           }
         ],
@@ -1273,9 +1273,9 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('per'),
             personaName: 'Field Inspector (Jordan)',
-            roleDescription: 'Captures checklist inspections across low-signal facilities.',
-            painPoints: 'App spinner hangs and loses 10 minutes of typed notes.',
-            primaryFlow: '1. Complete checklist offline -> 2. See Saved Locally badge -> 3. Auto-sync when signal returns.'
+            roleDescription: 'Fills out site checklists inside basements and remote locations.',
+            painPoints: 'Loading spinner hangs forever and wipes out 10 minutes of notes.',
+            primaryFlow: '1. Complete checklist offline -> 2. See Saved Locally badge -> 3. Auto-uploads when signal returns.'
           }
         ],
         functionalRequirements: [
@@ -1283,11 +1283,11 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
             id: createId('fr'),
             code: 'FR-001',
             module: 'Offline Sync',
-            title: 'Queue and auto-sync offline edits',
-            description: 'Persist completed forms locally and replay queued mutations in order when network recovers.',
+            title: 'Save and auto-upload offline forms',
+            description: 'Keep completed checklists safely on the device and upload them in order as soon as internet returns.',
             priority: 'Must Have',
             acceptanceCriteria:
-              'Given airplane mode enabled, when user submits a form, then entry displays Pending Sync locally and uploads automatically within 15s after network reconnects.',
+              'Given a phone with no internet connection, when staff tap Submit, then the record shows Pending Sync on screen and uploads automatically within 15 seconds of reconnecting.',
             status: 'Proposed'
           }
         ],
@@ -1296,8 +1296,8 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
             id: createId('nfr'),
             code: 'NFR-001',
             category: 'Security',
-            requirement: 'Encrypt offline local database using OS keystore/keychain.',
-            targetMetric: 'Encrypted SQLite / SecureStorage',
+            requirement: 'Keep offline saved forms locked safely behind the phone passcode or biometrics.',
+            targetMetric: 'Protected device storage requiring unlocked phone',
             priority: 'Must Have'
           }
         ],
@@ -1305,7 +1305,7 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('dep'),
             kind: 'Constraint',
-            description: 'App Store & Google Play review buffer requires minimum 5 business days before launch date.',
+            description: 'Apple App Store & Google Play approval typically takes at least 5 business days before launch.',
             owner: 'Mobile PM',
             impact: 'Medium'
           }
@@ -1314,26 +1314,26 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('rsk'),
             code: 'RSK-001',
-            description: 'Merge conflict when two users edit the same record while offline.',
+            description: 'Two staff members edit the same record while offline.',
             likelihood: 'Medium',
             impact: 'High',
-            mitigation: 'Detect version mismatch on sync and present side-by-side conflict resolution.',
+            mitigation: 'Spot conflicting edits on upload and show a simple side-by-side screen to pick the right version.',
             owner: 'Mobile Lead'
           }
         ],
         timeline: [
           {
             id: createId('ms'),
-            phase: 'Phase 1: TestFlight / Internal Track',
-            deliverable: 'Offline sync beta build tested on iOS & Android',
+            phase: 'Phase 1: Field Team Beta Test',
+            deliverable: 'Offline saving tested by field team on iPhone and Android',
             targetDate: futureIsoDate(18),
             owner: 'Mobile Lead',
             status: 'Not Started'
           },
           {
             id: createId('ms'),
-            phase: 'Phase 2: Staged Store Rollout',
-            deliverable: '10% -> 100% store rollout',
+            phase: 'Phase 2: App Store Launch',
+            deliverable: 'Gradual rollout from 10% to 100% of users',
             targetDate: opts?.targetLaunchDate || futureIsoDate(30),
             owner: 'Mobile PM',
             status: 'Not Started'
@@ -1346,7 +1346,7 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
     id: 'internal-ops',
     name: 'Internal Ops & Automation',
     category: 'Internal Tools',
-    tagline: 'Streamlined operational dashboard or process automation focused on hours saved & accuracy.',
+    tagline: 'Streamlined team work queue focused on saving hours and cutting manual errors.',
     estimatedMinutes: 2,
     build: (opts) =>
       baseDocument('internal-ops', {
@@ -1365,21 +1365,21 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
         },
         executiveSummary: {
           problemStatement:
-            'Operations specialists manually cross-check 5 internal spreadsheets to provision new accounts, leading to a 4-day SLA backlog.',
+            'Operations specialists currently cross-check 5 separate spreadsheets by hand to activate each new customer account, creating a 4-day backlog.',
           proposedSolution:
-            'Build a unified internal exception queue with automated pre-checks and one-click bulk provisioning actions.',
+            'Give Operations one clean Exception Desk that automatically checks required details and lets staff approve clean batches in a single click.',
           businessValue:
-            'Saves 40+ staff hours per week and reduces account provisioning SLA from 4 days to under 2 hours.',
-          urgencyDriver: 'Hiring freeze requires handling 2x volume with current team.'
+            'Saves over 40 staff hours every week and cuts customer setup time from 4 days down to under 2 hours.',
+          urgencyDriver: 'Team must handle double the volume without adding headcount.'
         },
         objectives: [
           {
             id: createId('obj'),
-            objective: 'Cut manual provisioning time',
-            kpiMetric: 'Avg operations handling time per customer onboarding',
+            objective: 'Cut manual customer setup time',
+            kpiMetric: 'Average Ops handling time per customer onboarding',
             baseline: '45 mins',
-            target: '< 5 mins',
-            timeframe: '2 weeks post-launch'
+            target: 'Under 5 mins',
+            timeframe: '2 weeks after launch'
           }
         ],
         stakeholders: [
@@ -1395,16 +1395,16 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
         inScope: [
           {
             id: createId('in'),
-            item: 'Unified exception queue with inline validation & bulk approve',
-            rationale: 'Eliminates manual spreadsheet tab switching',
+            item: 'Single exception queue with instant field checks & bulk approve button',
+            rationale: 'Replaces switching across 5 manual spreadsheets',
             phase: 'Phase 1'
           }
         ],
         outOfScope: [
           {
             id: createId('out'),
-            item: 'Custom ad-hoc BI report builder',
-            rationale: 'Existing Looker/Metabase dashboards already cover analytics',
+            item: 'Custom chart & report builder inside this tool',
+            rationale: 'Company analytics reports already cover monthly management charts',
             phase: 'Out of Scope'
           }
         ],
@@ -1414,11 +1414,11 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
             id: createId('fr'),
             code: 'FR-001',
             module: 'Ops Queue',
-            title: 'Automated pre-flight validation & one-click provision',
-            description: 'Flag missing tax/billing fields automatically and allow bulk provisioning for valid rows.',
+            title: 'Auto-check missing fields & one-click batch activation',
+            description: 'Highlight missing tax or billing items automatically and allow bulk activation for verified accounts.',
             priority: 'Must Have',
             acceptanceCriteria:
-              'Given 20 valid pending accounts selected, when operator clicks Bulk Provision, then all 20 accounts transition to Active with clear per-row success/error feedback.',
+              'Given 20 ready accounts selected in the queue, when Ops clicks Activate Selected, then all 20 become Active with a clear line-by-line confirmation summary.',
             status: 'Proposed'
           }
         ],
@@ -1427,8 +1427,8 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
             id: createId('nfr'),
             code: 'NFR-001',
             category: 'Security',
-            requirement: 'Restrict access via corporate SSO and log every operator action.',
-            targetMetric: '100% SSO + audit log',
+            requirement: 'Only signed-in company staff can open the desk, and every batch action is saved in history.',
+            targetMetric: '100% staff sign-in check + complete action history',
             priority: 'Must Have'
           }
         ],
@@ -1437,26 +1437,26 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('rsk'),
             code: 'RSK-001',
-            description: 'Bulk action accidentally provisions incomplete test accounts.',
+            description: 'Staff accidentally include test or incomplete accounts in a batch activation.',
             likelihood: 'Low',
             impact: 'High',
-            mitigation: 'Require confirmation summary dialog showing exact item count before execution.',
+            mitigation: 'Show a clear confirmation pop-up listing exact count and account names before running.',
             owner: 'Internal Tools PM'
           }
         ],
         timeline: [
           {
             id: createId('ms'),
-            phase: 'Sprint 1: MVP & Ops UAT',
-            deliverable: 'Exception console live in staging for Ops UAT',
+            phase: 'Sprint 1: Ops Desk Pilot Test',
+            deliverable: 'Exception Desk ready for Operations team user testing',
             targetDate: futureIsoDate(10),
-            owner: 'Engineering',
+            owner: 'Delivery Team',
             status: 'Not Started'
           },
           {
             id: createId('ms'),
-            phase: 'Sprint 2: Production Cutover',
-            deliverable: 'Spreadsheet deprecation and live usage',
+            phase: 'Sprint 2: Go Live',
+            deliverable: 'Retire old spreadsheets and switch team to the new queue',
             targetDate: opts?.targetLaunchDate || futureIsoDate(14),
             owner: 'Operations',
             status: 'Not Started'
@@ -1469,7 +1469,7 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
     id: 'credit-lending',
     name: 'Credit, Policy & Compliance Workflow',
     category: 'Fintech / Lending',
-    tagline: 'Credit underwriting, limit caps, KYC/AML, maker-checker policy exceptions, and ops SLAs.',
+    tagline: 'Credit checks, policy limits, KYC rules, two-person approvals, and Ops SLAs in plain English.',
     estimatedMinutes: 3,
     build: (opts) =>
       baseDocument('credit-lending', {
@@ -1489,21 +1489,21 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
         },
         executiveSummary: {
           problemStatement:
-            'Credit officers review every small and mid-sized credit limit request manually across spreadsheets and PDF bank statements, delaying customer approvals by 3–5 days.',
+            'Credit officers currently check every small and mid-sized limit request by hand across spreadsheets and bank PDFs, taking 3–5 days per decision.',
           proposedSolution:
-            'Launch an automated credit pre-check screen with instant KYC/bureau verification, clear policy limit tiers, and a Maker-Checker Exception Desk for borderline cases.',
+            'Launch a clean credit review screen that automatically runs KYC & bureau checks against policy caps, approves clean low-risk cases in minutes, and sends exceptions to a Two-Person (Maker-Checker) Approval Desk.',
           businessValue:
-            'Cuts Tier-1 credit turnaround from 4 days to under 10 minutes while preventing policy breaches, duplicate PAN applications, and unauthorized limit overrides.',
-          urgencyDriver: 'Urgent Q3 lending expansion with strict regulatory audit readiness.'
+            'Cuts clean Tier-1 credit approvals from 4 days to under 10 minutes while strictly preventing policy overrides, repeat rejected applications, or self-approvals.',
+          urgencyDriver: 'Needed for Q3 lending growth while staying 100% ready for regulatory compliance audits.'
         },
         objectives: [
           {
             id: createId('obj'),
-            objective: 'Speed up clean Tier-1 credit approvals',
-            kpiMetric: 'Median decision time for clean applications',
+            objective: 'Approve clean Tier-1 credit cases in minutes',
+            kpiMetric: 'Typical decision time for clean applications',
             baseline: '96 hours',
-            target: '< 10 minutes',
-            timeframe: '30 days post-launch'
+            target: 'Under 10 minutes',
+            timeframe: '30 days after launch'
           }
         ],
         stakeholders: [
@@ -1527,22 +1527,22 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
         inScope: [
           {
             id: createId('in'),
-            item: 'Automated Tier-1 eligibility & exposure cap check up to $50,000',
-            rationale: 'Handles 70% of clean cases immediately without manual ops touch',
+            item: 'Automatic Tier-1 policy & limit check up to $50,000',
+            rationale: 'Clears 70% of standard cases right away without extra Ops work',
             phase: 'Phase 1'
           },
           {
             id: createId('in'),
-            item: 'Maker-Checker Credit Exception Console with mandatory rejection reasons',
-            rationale: 'Protects credit quality and satisfies Policy & Audit rules',
+            item: 'Two-Person (Maker-Checker) Exception Desk with required rejection notes',
+            rationale: 'Protects portfolio quality and satisfies Policy & Audit standards',
             phase: 'Phase 1'
           }
         ],
         outOfScope: [
           {
             id: createId('out'),
-            item: 'Custom collateral legal lien registration across international jurisdictions',
-            rationale: 'Deferred to Phase 2 corporate lending release',
+            item: 'Cross-border legal collateral registration for overseas clients',
+            rationale: 'Planned for Phase 2 corporate lending expansion',
             phase: 'Phase 2'
           }
         ],
@@ -1550,9 +1550,9 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('per'),
             personaName: 'Credit Underwriter (Rohan)',
-            roleDescription: 'Reviews flagged high-limit or borderline bureau applications.',
-            painPoints: 'Must switch across 4 tabs to verify KYC, exposure, and prior rejections.',
-            primaryFlow: '1. Open Flagged Queue -> 2. Inspect KYC & Bureau Badges -> 3. Approve or Reject with clear reason.'
+            roleDescription: 'Reviews flagged high-limit or borderline credit applications.',
+            painPoints: 'Must open 4 different tools just to check KYC, exposure, and past rejections.',
+            primaryFlow: '1. Open Flagged Desk -> 2. Check KYC & Credit Score summary -> 3. Approve or Reject with clear reason.'
           }
         ],
         functionalRequirements: [
@@ -1560,24 +1560,24 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
             id: createId('fr'),
             code: 'FR-001',
             module: 'Credit Rules',
-            title: 'Auto-check eligibility, exposure cap & 30-day cooling-off',
+            title: 'Auto-check eligibility, exposure cap & 30-day cooling-off rule',
             description:
-              'Before submitting an application, check if applicant was rejected in last 30 days or exceeds aggregate exposure limit.',
+              'Before advancing an application, check whether the customer was rejected in the last 30 days or exceeds their total allowed limit.',
             priority: 'Must Have',
             acceptanceCriteria:
-              'Given an applicant rejected within 30 days or exceeding cap, when submitted, then system blocks auto-approval and routes clearly to Credit Exception Queue.',
+              'Given an applicant rejected within 30 days or above the limit cap, when submitted, then automatic approval is blocked and the case moves clearly to the Credit Exception Desk.',
             status: 'Approved'
           },
           {
             id: createId('fr'),
             code: 'FR-002',
             module: 'Maker-Checker',
-            title: 'Enforce dual control and mandatory reason on rejection',
+            title: 'Enforce two-person approval and required rejection reason',
             description:
-              'Creator of a limit override cannot approve their own request; rejecting any application requires a plain-English reason.',
+              'Whoever raises or edits an exception request cannot approve it themselves; rejecting any case requires a plain-English reason.',
             priority: 'Must Have',
             acceptanceCriteria:
-              'Given an underwriter reviewing their own created case, when attempting to approve, then Approve is blocked; rejecting without comment shows validation prompt.',
+              'Given an officer opening a case they created or edited, when they try to approve it, then Approve is locked; clicking Reject without a note asks for the reason first.',
             status: 'Proposed'
           }
         ],
@@ -1586,8 +1586,8 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
             id: createId('nfr'),
             code: 'NFR-001',
             category: 'Compliance',
-            requirement: 'Mask sensitive tax/bank numbers on screen and retain immutable audit trail.',
-            targetMetric: '100% PII masked + 7-year audit retention',
+            requirement: 'Hide sensitive tax and bank numbers on everyday screens and keep every decision recorded.',
+            targetMetric: '100% private ID masking + 7-year compliance decision history',
             priority: 'Must Have'
           }
         ],
@@ -1596,18 +1596,18 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('rsk'),
             code: 'RSK-001',
-            description: 'External credit bureau API slows down or times out during peak hours.',
+            description: 'External credit bureau service responds slowly during peak afternoon hours.',
             likelihood: 'Medium',
             impact: 'High',
-            mitigation: 'Gracefully queue application as "Pending Bureau Retry" without losing customer data.',
-            owner: 'Ops & Engineering'
+            mitigation: 'Safely hold the application in "Waiting for Bureau Check" without losing any customer details.',
+            owner: 'Operations & Credit Systems'
           }
         ],
         timeline: [
           {
             id: createId('ms'),
             phase: 'Phase 1: Credit Policy & Screen Sign-Off',
-            deliverable: 'Credit Head, Policy Head & Compliance sign-off',
+            deliverable: 'Credit Head, Policy Head & Compliance approval on rules and screens',
             targetDate: futureIsoDate(7),
             owner: 'Credit & Product Lead',
             status: 'In Progress'
@@ -1615,7 +1615,7 @@ export const BRD_TEMPLATES: BrdTemplate[] = [
           {
             id: createId('ms'),
             phase: 'Phase 2: Pilot Launch',
-            deliverable: 'Live rollout for Tier-1 limits with audit log verified',
+            deliverable: 'Live rollout for Tier-1 limits with complete decision history verified',
             targetDate: opts?.targetLaunchDate || futureIsoDate(21),
             owner: 'Operations & Credit',
             status: 'Not Started'

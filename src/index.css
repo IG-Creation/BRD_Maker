@@ -2215,3 +2215,55 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+.dept-guide-box {
+  margin: 1rem 0 1.25rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+}
+
+.dept-guide-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin-bottom: 0.65rem;
+  color: var(--primary);
+}
+
+.dept-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.65rem;
+}
+
+.dept-guide-card {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.65rem 0.75rem;
+  background: var(--surface);
+}
+
+.dept-guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.3rem;
+  font-size: 0.82rem;
+}
+
+.dept-guide-focus {
+  font-size: 0.7rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+}
+
+.dept-guide-card p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}

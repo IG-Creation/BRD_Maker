@@ -1,4 +1,5 @@
 import { BrdDocument, SectionId } from '../types/brd';
+import { buildDepartmentQuickChecks } from './departmentGuide';
 
 function escapePipe(text: string): string {
   return (text || '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').trim();
@@ -10,6 +11,16 @@ export function exportBrdToMarkdown(doc: BrdDocument): string {
 
   lines.push(`# ${doc.metadata.title || 'Business Requirements Document'}`);
   lines.push('');
+
+  const deptChecks = buildDepartmentQuickChecks(doc);
+  if (deptChecks.length > 0) {
+    lines.push('## 🤝 Department Quick-Check (Before Sign-Off)');
+    lines.push('');
+    for (const chk of deptChecks) {
+      lines.push(`- **${chk.emoji} ${chk.department}** (*${chk.focusArea}*): ${chk.whatToCheck}`);
+    }
+    lines.push('');
+  }
 
   for (const sectionId of doc.sectionOrder) {
     if (!enabled(sectionId)) continue;
@@ -219,7 +230,7 @@ export function exportBrdToMarkdown(doc: BrdDocument): string {
         break;
 
       case 'screens':
-        lines.push('## 🖥️ High-Tech UI/UX Screen Specifications');
+        lines.push('## 🖥️ Interactive Screen Walkthroughs');
         lines.push('');
         if (doc.screens.length === 0) {
           lines.push('_No UI screens designed yet._');
@@ -238,7 +249,7 @@ export function exportBrdToMarkdown(doc: BrdDocument): string {
         break;
 
       case 'suggestions':
-        lines.push('## 💡 Missed Scenarios & Improvisation Checklist');
+        lines.push('## 💡 Helpful Additions & Edge-Case Checks');
         lines.push('');
         if (doc.suggestions.length === 0) {
           lines.push('_No pending suggestions._');

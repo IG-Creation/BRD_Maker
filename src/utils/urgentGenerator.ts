@@ -116,7 +116,7 @@ function inferModule(text: string): string {
 function synthesizeAcceptanceCriteria(title: string, description: string): string {
   const cleanTitle = title.replace(/\.$/, '').trim();
   const action = description.replace(/\.$/, '').trim();
-  return `Given an authorized user in the workflow, when "${cleanTitle}" is executed (${action}), then the system validates inputs, persists the update, and reflects the expected state with audit telemetry.`;
+  return `Given an authorized user, when they complete "${cleanTitle}" (${action}), then the screen checks the inputs, saves the update cleanly, and shows clear confirmation in activity history.`;
 }
 
 function deriveTitleFromNotes(notes: string): string | null {
@@ -321,15 +321,15 @@ export function generateUrgentBrd(input: UrgentBriefInput): BrdDocument {
   if (extractedProblems.length > 0) {
     doc.executiveSummary.problemStatement = extractedProblems.join(' ');
   } else {
-    doc.executiveSummary.problemStatement = `Address immediate business need described in brief: ${trimmedNotes.slice(0, 280)}${trimmedNotes.length > 280 ? '...' : ''}`;
+    doc.executiveSummary.problemStatement = `Teams need a faster, simpler, and error-free way to handle: ${trimmedNotes.slice(0, 260)}${trimmedNotes.length > 260 ? '...' : ''}`;
   }
 
   if (extractedFrs.length > 0) {
     doc.functionalRequirements = extractedFrs;
-    doc.executiveSummary.proposedSolution = `Deliver ${doc.metadata.title} covering ${extractedFrs
+    doc.executiveSummary.proposedSolution = `Introduce ${doc.metadata.title} so users can ${extractedFrs
       .slice(0, 3)
-      .map((f) => f.title)
-      .join('; ')}${extractedFrs.length > 3 ? ` (plus ${extractedFrs.length - 3} additional requirements)` : ''}.`;
+      .map((f) => f.title.toLowerCase())
+      .join(', ')}${extractedFrs.length > 3 ? ` (along with ${extractedFrs.length - 3} supporting steps)` : ''}.`;
   }
 
   if (extractedValue.length > 0) {
@@ -399,7 +399,7 @@ export function generateUrgentBrd(input: UrgentBriefInput): BrdDocument {
       version: doc.metadata.version,
       date: todayIsoDate(),
       author: doc.metadata.owner,
-      summary: `Generated via Agentic BRD Studio (${template.name}, ${input.depth} mode).`
+      summary: `Initial business requirements prepared for department review (${template.name}).`
     }
   ];
 

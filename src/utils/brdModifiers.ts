@@ -100,9 +100,9 @@ export function renumberRequirementCodes(doc: BrdDocument): BrdDocument {
 }
 
 export function generateGivenWhenThen(req: FunctionalRequirement): string {
-  const title = req.title.trim() || 'the capability';
+  const title = req.title.trim() || 'this action';
   const desc = req.description.trim() || title;
-  return `Given an authorized user in ${req.module || 'the system'}, when they perform "${title}" (${desc}), then the system validates inputs, persists changes, and returns confirmation without error.`;
+  return `Given an authorized team member in ${req.module || 'the workspace'}, when they complete "${title}" (${desc}), then the screen checks the details, saves the update cleanly, and shows clear confirmation.`;
 }
 
 export function fillMissingAcceptanceCriteria(doc: BrdDocument): {
