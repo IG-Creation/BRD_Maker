@@ -39,11 +39,15 @@ export function formatHumanExample(fr: FunctionalRequirement): string {
   // Convert formal "Given X, when Y, then Z" smoothly into natural human phrasing
   const gwtMatch = raw.match(/^\s*given\s+(.+?),?\s+when\s+(.+?),?\s+then\s+(.+)$/i);
   if (gwtMatch) {
-    const context = gwtMatch[1].trim();
+    const context = gwtMatch[1].replace(/^an authorized (?:user|team member)$/i, 'a team member').trim();
     const action = gwtMatch[2].trim();
     const outcome = gwtMatch[3].trim();
     const cleanOutcome = outcome.charAt(0).toLowerCase() + outcome.slice(1);
-    return `For example: Suppose ${context}. When ${action}, ${cleanOutcome}`;
+    const intro =
+      /^(an authorized user|a team member)$/i.test(context)
+        ? `When ${action},`
+        : `If ${context} and ${action.replace(/^they\s+/i, '')},`;
+    return `For example: ${intro} ${cleanOutcome}`;
   }
 
   if (/^for example:/i.test(raw) || /^example:/i.test(raw)) {

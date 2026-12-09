@@ -77,7 +77,9 @@ export function detectBestTemplateId(notes: string): string {
   for (const entry of DOMAIN_KEYWORDS) {
     let score = 0;
     for (const kw of entry.keywords) {
-      if (lower.includes(kw)) score += 1;
+      const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`\\b${escaped}`, 'i');
+      if (regex.test(lower)) score += 1;
     }
     if (score > bestScore) {
       bestScore = score;
@@ -114,9 +116,21 @@ function inferModule(text: string): string {
 }
 
 function synthesizeAcceptanceCriteria(title: string, description: string): string {
-  const cleanTitle = title.replace(/\.$/, '').trim();
-  const action = description.replace(/\.$/, '').trim();
-  return `Given an authorized user, when they complete "${cleanTitle}" (${action}), then the screen checks the inputs, saves the update cleanly, and shows clear confirmation in activity history.`;
+  const action = (description || title).replace(/\.$/, '').trim();
+  const lower = action.toLowerCase();
+  const amountMatch = action.match(/(\$[\d,]+(?:\.\d+)?|\d+\s*(?:hours?|hrs?|days?|minutes?|mins?))/i);
+  const threshold = amountMatch ? amountMatch[1] : '';
+
+  if (/(approv|sign[- ]?off|two-person|maker|checker)/.test(lower)) {
+    return `Given a submitted request${threshold ? ` meeting the ${threshold} rule` : ''}, when checked for ${action}, then a separate approver reviews it and records the final decision cleanly.`;
+  }
+  if (/(fail|missing|block|invalid|error|reject|hold)/.test(lower)) {
+    return `Given an incomplete or flagged entry, when "${action}" runs, then the screen pauses progress, explains what needs fixing${threshold ? ` within ${threshold}` : ''}, and alerts the team.`;
+  }
+  if (/(verify|check|tax|kyc|bank|audit|history|log|save)/.test(lower)) {
+    return `Given a new submission, when "${action}" runs, then the system verifies required details upfront, keeps sensitive IDs private, and records the result.`;
+  }
+  return `Given an authorized team member, when they complete "${action}", then the screen checks every required detail, saves cleanly, and confirms the next step.`;
 }
 
 function deriveTitleFromNotes(notes: string): string | null {
@@ -297,7 +311,7 @@ export function generateUrgentBrd(input: UrgentBriefInput): BrdDocument {
       extractedFrs.length < 6
     ) {
       const cleanReq = line.replace(/^(req|fr|requirement|feature|must|should)\s*[:-]?\s*/i, '').trim();
-      const shortTitle = cleanReq.length > 56 ? `${cleanReq.slice(0, 53).trim()}...` : cleanReq;
+      const shortTitle = cleanReq.length > 84 ? `${cleanReq.slice(0, 81).trim()}...` : cleanReq;
       extractedFrs.push({
         id: createId('fr'),
         code: formatCode('FR', extractedFrs.length),
@@ -311,7 +325,7 @@ export function generateUrgentBrd(input: UrgentBriefInput): BrdDocument {
       extractedInScope.push({
         id: createId('in'),
         item: shortTitle,
-        rationale: 'Core capability derived from urgent PM brief.',
+        rationale: 'Included in Day-1 launch scope.',
         phase: 'Phase 1 (Launch)'
       });
     }
